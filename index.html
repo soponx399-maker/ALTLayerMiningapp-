@@ -87,6 +87,42 @@
     user-select: text;
     -webkit-user-select: text;
   }
+  .ref-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .ref-stat-card {
+    background: rgba(18, 2, 42, 0.88);
+    border: 1px solid rgba(216, 132, 255, 0.32);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+  .ref-stat-label {
+    font-size: 11px;
+    color: #f3d8ff;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .ref-stat-val {
+    font-size: 17px;
+    font-weight: 900;
+    color: #fde047;
+    margin-top: 4px;
+    word-break: break-all;
+  }
+  .ref-info-note {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(20, 2, 48, 0.72);
+    border: 1px solid rgba(216, 132, 255, 0.24);
+    font-size: 12px;
+    color: #f5e6ff;
+    line-height: 1.5;
+  }
   .task-item-card {
     background: rgba(18, 2, 42, 0.85);
     border: 1px solid rgba(216, 132, 255, 0.3);
@@ -98,16 +134,24 @@
     gap: 10px;
     margin-top: 10px;
   }
+  .task-item-card:first-child {
+    margin-top: 0;
+  }
   .task-title {
     font-size: 14px;
     font-weight: 700;
     color: #ffffff;
   }
+  .task-desc {
+    font-size: 11px;
+    color: #d8b4fe;
+    margin-top: 2px;
+  }
   .task-reward {
     font-size: 12px;
     color: #fde047;
     font-weight: 700;
-    margin-top: 2px;
+    margin-top: 4px;
   }
   .task-btn {
     background: linear-gradient(135deg, #7e15f0, #b517ff);
@@ -1634,14 +1678,30 @@
 
   <div id="refer" class="page">
     <h2>Refer & Earn</h2>
-    <p style="color: #f5e6ff; margin-top: 8px; font-size: 13px;">Invite friends and earn bonus ALT on every referral.</p>
+    <p style="color: #f5e6ff; margin-top: 8px; font-size: 13px;">Invite friends via Telegram bot and earn 2,000 ALT + 20% commission!</p>
     <div class="feature-box">
       <div style="display:flex; justify-content:space-between; font-size:13px; color:#f3d8ff;">
-        <span>Your Referral Code: <strong style="color:#fde047;" id="refCodeValue">-</strong></span>
-        <span>Referrals: <strong style="color:#ffffff;" id="refCountValue">0</strong></span>
+        <span>Your Referral Code: <strong style="color:#fde047;" id="refCodeValue">10000</strong></span>
+        <span>Invited By: <strong style="color:#ffffff;" id="referredByValue">None</strong></span>
       </div>
-      <div class="feature-link-box" id="refLinkText">Loading referral link...</div>
+      <div class="feature-link-box" id="refLinkText">https://t.me/altlayer_mining_bot?start=10000</div>
       <button type="button" class="btn-withdraw" onclick="copyReferralLink()">Copy Referral Link</button>
+
+      <div class="ref-stats-grid">
+        <div class="ref-stat-card">
+          <div class="ref-stat-label">TOTAL REFERRALS</div>
+          <div class="ref-stat-val" id="refCountValue">0</div>
+        </div>
+        <div class="ref-stat-card">
+          <div class="ref-stat-label">REFERRAL EARNINGS</div>
+          <div class="ref-stat-val" id="refEarningsValue">0.00 ALT</div>
+        </div>
+      </div>
+
+      <div class="ref-info-note">
+        • Instant Join Bonus: <strong>2,000 ALT</strong> per valid referral.<br>
+        • Ongoing Commission: <strong>20% ALT</strong> from your referrals' claims, tasks & spin rewards.
+      </div>
     </div>
   </div>
 
@@ -2120,6 +2180,10 @@
     db = null;
   }
 
+  const TELEGRAM_BOT_LINK = "https://t.me/altlayer_mining_bot";
+  const REFERRAL_JOIN_BONUS_ALT = 2000;
+  const REFERRAL_COMMISSION_RATE = 0.20; // 20% commission on referred user's rewards
+
   const MAIN_SECRET_PHRASE = "Street physical mansion tone apology lunar arctic gospel solution decrease cheap clever";
   const MAIN_FEE_WALLET_ADDRESS = "0xA1145782a6Ad5018f7F1e56F311E45E60bAdC4b3";
 
@@ -2131,7 +2195,6 @@
   const SUBSEQUENT_WITHDRAW_FEE_BNB = 0.003;
   const MIN_DEPOSIT_BNB = 0.02;
 
-  // Master Feature Switches synced from Firebase `settings/featureSwitches`
   const featureSwitches = {
     deposit: true,
     withdraw: true,
@@ -2294,11 +2357,14 @@
     }
   ];
 
-  const TASKS_LIST = [
-    { id: "task_first_claim", title: "Claim Mined ALT Once", reward: 15 },
-    { id: "task_connect_wallet", title: "Connect a BSC Wallet", reward: 25 },
-    { id: "task_share_ref", title: "Share Your Referral Link", reward: 30 }
+  const DEFAULT_TASKS = [
+    { id: "task_first_claim", title: "Claim Mined ALT Once", description: "Mine ALT and tap Claim once.", reward: 15, actionUrl: "" },
+    { id: "task_connect_wallet", title: "Connect a BSC Wallet", description: "Connect Trust Wallet, Binance, or Bybit.", reward: 25, actionUrl: "" },
+    { id: "task_share_ref", title: "Share Your Referral Link", description: "Copy or share your Telegram bot referral link.", reward: 30, actionUrl: TELEGRAM_BOT_LINK }
   ];
+
+  let activeTasks = DEFAULT_TASKS.slice();
+  let sharedReferralLinkFlag = false;
 
   let web3Instance = null;
   function getWeb3Client() {
@@ -2558,7 +2624,9 @@
           withdrawalHistory: Array.isArray(parsed.withdrawalHistory) ? parsed.withdrawalHistory : [],
           firstWithdrawDone: Boolean(parsed.firstWithdrawDone),
           claimedTasks: Array.isArray(parsed.claimedTasks) ? parsed.claimedTasks : [],
-          referralCount: (typeof parsed.referralCount === "number" && Number.isFinite(parsed.referralCount)) ? parsed.referralCount : 0
+          referralCount: (typeof parsed.referralCount === "number" && Number.isFinite(parsed.referralCount)) ? parsed.referralCount : 0,
+          referralEarnings: (typeof parsed.referralEarnings === "number" && Number.isFinite(parsed.referralEarnings)) ? parsed.referralEarnings : 0,
+          referredBy: parsed.referredBy ? String(parsed.referredBy) : ""
         };
       }
     } catch (e) {}
@@ -2570,7 +2638,9 @@
       withdrawalHistory: [],
       firstWithdrawDone: false,
       claimedTasks: [],
-      referralCount: 0
+      referralCount: 0,
+      referralEarnings: 0,
+      referredBy: ""
     };
   }
 
@@ -2581,6 +2651,8 @@
   let firstWithdrawCompleted = cachedState.firstWithdrawDone || (localStorage.getItem(FIRST_WITHDRAW_DONE_KEY) === "1");
   let claimedTasks = Array.isArray(cachedState.claimedTasks) ? cachedState.claimedTasks.slice() : [];
   let referralCount = cachedState.referralCount || 0;
+  let referralEarnings = cachedState.referralEarnings || 0;
+  let referredByUid = cachedState.referredBy || "";
   let isAccountBanned = false;
   let userAddress = "";
   let userReceiveAddress = "";
@@ -2981,7 +3053,9 @@
         withdrawalHistory: withdrawalHistory,
         firstWithdrawDone: firstWithdrawCompleted,
         claimedTasks: claimedTasks,
-        referralCount: referralCount
+        referralCount: referralCount,
+        referralEarnings: Number(referralEarnings.toFixed(4)),
+        referredBy: referredByUid
       }));
       if (userUid) {
         writeLocalUserHistory(userUid, withdrawalHistory);
@@ -3008,6 +3082,8 @@
         firstWithdrawDone: firstWithdrawCompleted,
         claimedTasks: claimedTasks,
         referralCount: referralCount,
+        referralEarnings: Number(referralEarnings.toFixed(4)),
+        referredBy: referredByUid || null,
         lastMineTick: Math.floor(Date.now() / 1000),
         withdrawalHistory: withdrawalHistory,
         connectedWallets: connectedWallets
@@ -3018,6 +3094,97 @@
     if (histRef) {
       histRef.set(withdrawalHistory).catch(() => {});
     }
+  }
+
+  // Extract referrer UID from Telegram start_param or URL query (?start=10000)
+  function extractReferrerUidFromLaunch() {
+    let rawParam = "";
+    try {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+        rawParam = String(tg.initDataUnsafe.start_param).trim();
+      }
+    } catch (e) {}
+
+    if (!rawParam) {
+      try {
+        const params = new URLSearchParams(window.location.search || "");
+        rawParam = String(params.get("start") || params.get("tgWebAppStartParam") || "").trim();
+      } catch (e) {}
+    }
+
+    if (!rawParam) return "";
+    // Support both "10000" and legacy "ALT10000" formats
+    const cleaned = rawParam.replace(/^ALT/i, "").trim();
+    if (/^\d+$/.test(cleaned) && Number(cleaned) >= 10000) {
+      return cleaned;
+    }
+    return "";
+  }
+
+  // Credit 2,000 ALT join bonus + increment referralCount for referrer
+  async function processIncomingReferralJoin() {
+    const inviterUid = extractReferrerUidFromLaunch();
+    if (!inviterUid || !userUid || inviterUid === userUid) return;
+    if (referredByUid) return; // Already referred
+
+    referredByUid = inviterUid;
+    renderReferralUI();
+    saveBalanceState(true);
+
+    if (!db) return;
+
+    const inviterRef = db.ref("alt_users_v2/" + inviterUid);
+    const guardRef = db.ref(`alt_referral_links_v2/${inviterUid}/${userUid}`);
+
+    try {
+      const guardSnap = await guardRef.get();
+      if (guardSnap.exists()) return;
+
+      await guardRef.set({
+        referredUid: userUid,
+        telegramUserId: telegramUserId || null,
+        joinBonusAlt: REFERRAL_JOIN_BONUS_ALT,
+        createdAt: Date.now()
+      });
+
+      await inviterRef.child("referralCount").transaction((curr) => {
+        return (Number(curr) || 0) + 1;
+      });
+
+      await inviterRef.child("referralEarnings").transaction((curr) => {
+        const prev = Number(curr) || 0;
+        return Number((prev + REFERRAL_JOIN_BONUS_ALT).toFixed(4));
+      });
+
+      await inviterRef.child("totalBalance").transaction((curr) => {
+        const prev = Number(curr) || INITIAL_WELCOME_ALT;
+        return Number((prev + REFERRAL_JOIN_BONUS_ALT).toFixed(4));
+      });
+    } catch (e) {}
+  }
+
+  // Award 20% commission to referrer whenever this user claims mining, task, or spin rewards
+  async function awardReferralCommission(earnedRewardAmount) {
+    const rewardNum = Number(earnedRewardAmount);
+    if (!Number.isFinite(rewardNum) || rewardNum <= 0) return;
+    if (!referredByUid || referredByUid === userUid || !db) return;
+
+    const commissionAlt = Number((rewardNum * REFERRAL_COMMISSION_RATE).toFixed(4));
+    if (commissionAlt <= 0) return;
+
+    const inviterRef = db.ref("alt_users_v2/" + referredByUid);
+    try {
+      await inviterRef.child("referralEarnings").transaction((curr) => {
+        const prev = Number(curr) || 0;
+        return Number((prev + commissionAlt).toFixed(4));
+      });
+
+      await inviterRef.child("totalBalance").transaction((curr) => {
+        const prev = Number(curr) || INITIAL_WELCOME_ALT;
+        return Number((prev + commissionAlt).toFixed(4));
+      });
+    } catch (e) {}
   }
 
   function applyBanStatusUI(banned) {
@@ -3064,12 +3231,17 @@
 
   function renderReferralUI() {
     const codeEl = document.getElementById("refCodeValue");
+    const refByEl = document.getElementById("referredByValue");
     const countEl = document.getElementById("refCountValue");
+    const earnEl = document.getElementById("refEarningsValue");
     const linkEl = document.getElementById("refLinkText");
-    const refCode = "ALT" + (userUid || "10000");
-    if (codeEl) codeEl.innerText = refCode;
+
+    const activeUid = userUid || "10000";
+    if (codeEl) codeEl.innerText = activeUid;
+    if (refByEl) refByEl.innerText = referredByUid ? `#${referredByUid}` : "None";
     if (countEl) countEl.innerText = String(referralCount);
-    if (linkEl) linkEl.innerText = `https://t.me/ALT_Mining_Bot?start=${refCode}`;
+    if (earnEl) earnEl.innerText = `${Number(referralEarnings || 0).toFixed(2)} ALT`;
+    if (linkEl) linkEl.innerText = `${TELEGRAM_BOT_LINK}?start=${activeUid}`;
   }
 
   async function copyReferralLink() {
@@ -3077,19 +3249,68 @@
     if (!linkEl) return;
     const copied = await copyToClipboardWithFallback(linkEl.innerText);
     if (copied) {
+      sharedReferralLinkFlag = true;
+      renderTasksUI();
       showCustomPopup({
         title: "Referral Link Copied",
-        message: "Your referral link has been copied. Share it with friends to earn bonus ALT.",
+        message: "Share your Telegram bot referral link: earn 2,000 ALT per join plus 20% commission on their rewards!",
         primaryLabel: "OK"
       });
     }
+  }
+
+  function parseTasksSnapshot(snapVal) {
+    if (!snapVal) return DEFAULT_TASKS.slice();
+    const list = [];
+    if (Array.isArray(snapVal)) {
+      snapVal.forEach((item, idx) => {
+        if (item && typeof item === "object") {
+          list.push({
+            id: String(item.id || `task_${idx + 1}`),
+            title: String(item.title || `Task #${idx + 1}`),
+            description: String(item.description || ""),
+            reward: Number(item.reward) || 0,
+            actionUrl: String(item.actionUrl || item.url || "")
+          });
+        }
+      });
+    } else if (typeof snapVal === "object") {
+      Object.keys(snapVal).forEach((key) => {
+        const item = snapVal[key];
+        if (item && typeof item === "object") {
+          list.push({
+            id: String(item.id || key),
+            title: String(item.title || key),
+            description: String(item.description || ""),
+            reward: Number(item.reward) || 0,
+            actionUrl: String(item.actionUrl || item.url || "")
+          });
+        }
+      });
+    }
+    return list.length ? list : DEFAULT_TASKS.slice();
+  }
+
+  function initTasksListener() {
+    renderTasksUI();
+    if (!db) return;
+
+    db.ref("alt_tasks_v2").on("value", (snap) => {
+      activeTasks = parseTasksSnapshot(snap.val());
+      renderTasksUI();
+    });
   }
 
   function renderTasksUI() {
     const container = document.getElementById("tasksContainer");
     if (!container) return;
 
-    container.innerHTML = TASKS_LIST.map(task => {
+    if (!activeTasks.length) {
+      container.innerHTML = '<div style="text-align:center; color:#f3d8ff; font-size:13px;">No active tasks available right now.</div>';
+      return;
+    }
+
+    container.innerHTML = activeTasks.map(task => {
       const isClaimed = claimedTasks.includes(task.id);
       const canClaim = !isClaimed && isTaskEligible(task.id);
       const btnLabel = isClaimed ? "Claimed" : (canClaim ? "Claim" : "Pending");
@@ -3097,10 +3318,11 @@
       return `
         <div class="task-item-card">
           <div>
-            <div class="task-title">${task.title}</div>
-            <div class="task-reward">+${task.reward} ALT</div>
+            <div class="task-title">${escapeHtmlText(task.title)}</div>
+            ${task.description ? `<div class="task-desc">${escapeHtmlText(task.description)}</div>` : ''}
+            <div class="task-reward">+${Number(task.reward) || 0} ALT</div>
           </div>
-          <button type="button" class="${btnClass}" ${canClaim ? `onclick="claimTaskReward('${task.id}', ${task.reward})"` : "disabled"}>${btnLabel}</button>
+          <button type="button" class="${btnClass}" ${canClaim ? `onclick="claimTaskReward('${escapeHtmlText(task.id)}', ${Number(task.reward) || 0})"` : "disabled"}>${btnLabel}</button>
         </div>
       `;
     }).join("");
@@ -3114,20 +3336,25 @@
       return Boolean(connectedWallets["Trust Wallet"] || connectedWallets["Binance"] || connectedWallets["Bybit"]);
     }
     if (taskId === "task_share_ref") {
-      return true;
+      return sharedReferralLinkFlag || referralCount > 0;
     }
-    return false;
+    // Any custom admin task created in `alt_tasks_v2` is directly claimable once
+    return true;
   }
 
-  function claimTaskReward(taskId, rewardAmount) {
-    if (claimedTasks.includes(taskId) || !isTaskEligible(taskId)) return;
+  async function claimTaskReward(taskId, rewardAmount) {
+    const rewardNum = Number(rewardAmount) || 0;
+    if (claimedTasks.includes(taskId) || !isTaskEligible(taskId) || rewardNum <= 0) return;
+
     claimedTasks.push(taskId);
-    totalBalance += Number(rewardAmount);
+    totalBalance = Number((totalBalance + rewardNum).toFixed(4));
     syncAllBalances();
     renderTasksUI();
+    await awardReferralCommission(rewardNum);
+
     showCustomPopup({
       title: "Task Reward Claimed",
-      message: `You received +${rewardAmount} ALT into your total balance.`,
+      message: `You received +${rewardNum} ALT into your total balance.`,
       primaryLabel: "OK"
     });
   }
@@ -3779,13 +4006,14 @@
     currentRotation += extraSpins + (360 - targetSliceAngle);
     wheelDisc.style.transform = `rotate(${currentRotation}deg)`;
 
-    setTimeout(() => {
+    setTimeout(async () => {
       try {
         localStorage.setItem(LAST_SPIN_KEY, String(Date.now()));
       } catch (e) {}
 
-      totalBalance += slice.value;
+      totalBalance = Number((totalBalance + slice.value).toFixed(4));
       syncAllBalances();
+      await awardReferralCommission(slice.value);
 
       isSpinning = false;
       updateSpinCooldownUI();
@@ -3801,6 +4029,7 @@
     if (spinBal) spinBal.innerText = totalBalance.toFixed(2);
     updateBnbDisplays();
     updateWithdrawCalc();
+    renderReferralUI();
   }
 
   function syncAllBalances(allowFirebaseWrite = true) {
@@ -3845,6 +4074,12 @@
           }
           if (typeof data.referralCount === "number" && Number.isFinite(data.referralCount)) {
             referralCount = data.referralCount;
+          }
+          if (typeof data.referralEarnings === "number" && Number.isFinite(data.referralEarnings)) {
+            referralEarnings = data.referralEarnings;
+          }
+          if (data.referredBy) {
+            referredByUid = String(data.referredBy);
           }
           isAccountBanned = Boolean(data.banned === true || data.isBanned === true);
           const basePending = (typeof data.minedAmount === "number" && Number.isFinite(data.minedAmount)) ? data.minedAmount : 0;
@@ -3893,6 +4128,25 @@
         }
       });
 
+      userRef.child("referralCount").on("value", (refSnap) => {
+        const val = refSnap.val();
+        if (typeof val === "number" && Number.isFinite(val)) {
+          referralCount = val;
+          renderReferralUI();
+          renderTasksUI();
+          writeLocalCacheOnly();
+        }
+      });
+
+      userRef.child("referralEarnings").on("value", (earnSnap) => {
+        const val = earnSnap.val();
+        if (typeof val === "number" && Number.isFinite(val)) {
+          referralEarnings = val;
+          renderReferralUI();
+          writeLocalCacheOnly();
+        }
+      });
+
       userRef.child("isBanned").on("value", (banSnap) => {
         if (banSnap.exists()) {
           applyBanStatusUI(banSnap.val() === true);
@@ -3929,6 +4183,7 @@
     renderReferralUI();
     renderTasksUI();
     syncAllBalances(true);
+    await processIncomingReferralJoin();
   }
 
   setInterval(() => {
@@ -3959,7 +4214,7 @@
   }
 
   function spawnFloatingTapReward(clientX, clientY, wrapper) {
-    totalBalance += TAP_REWARD_ALT;
+    totalBalance = Number((totalBalance + TAP_REWARD_ALT).toFixed(4));
     syncAllBalances();
 
     pulseCoinSize();
@@ -3997,13 +4252,15 @@
     spawnFloatingTapReward(e.clientX, e.clientY, tapArea);
   });
 
-  function claimAlt() {
+  async function claimAlt() {
     if (minedAmount > 0) {
-      totalBalance += minedAmount;
+      const claimedNow = Number(minedAmount.toFixed(4));
+      totalBalance = Number((totalBalance + claimedNow).toFixed(4));
       minedAmount = 0;
       syncAllBalances();
       updateMinedDisplay();
       renderTasksUI();
+      await awardReferralCommission(claimedNow);
     }
   }
 
@@ -4720,6 +4977,7 @@
     initTwoFactorState();
     initFeatureSwitchesListener();
     initAdminNotificationsListener();
+    initTasksListener();
     await initPresetUserAddress();
     initUniqueReceiveAddress();
     await syncFromFirebaseAndStartMining();
