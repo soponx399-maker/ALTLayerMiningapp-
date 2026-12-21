@@ -2358,9 +2358,10 @@
   ];
 
   const DEFAULT_TASKS = [
-    { id: "task_first_claim", title: "Claim Mined ALT Once", description: "Mine ALT and tap Claim once.", reward: 15, actionUrl: "" },
-    { id: "task_connect_wallet", title: "Connect a BSC Wallet", description: "Connect Trust Wallet, Binance, or Bybit.", reward: 25, actionUrl: "" },
-    { id: "task_share_ref", title: "Share Your Referral Link", description: "Copy or share your Telegram bot referral link.", reward: 30, actionUrl: TELEGRAM_BOT_LINK }
+    { id: "task_welcome_claim", title: "Welcome Claim Reward", description: "Open bot & claim your welcome ALT reward.", reward: 500, actionUrl: "" },
+    { id: "task_connect_wallet", title: "Connect BSC Wallet", description: "Connect Trust Wallet, Binance, or Bybit.", reward: 1000, actionUrl: "" },
+    { id: "task_share_ref", title: "Share Referral Link", description: "Copy or share your Telegram bot referral link.", reward: 1000, actionUrl: TELEGRAM_BOT_LINK },
+    { id: "task_daily_checkin", title: "Daily Check-In", description: "Claim your daily ALT check-in bonus.", reward: 500, actionUrl: "" }
   ];
 
   let activeTasks = DEFAULT_TASKS.slice();
@@ -3070,7 +3071,7 @@
 
     const userRef = getUserDbRef();
     if (userRef) {
-      userRef.update({
+      const payload = {
         uid: userUid,
         telegramUserId: telegramUserId,
         depositAddress: userAddress,
@@ -3083,11 +3084,14 @@
         claimedTasks: claimedTasks,
         referralCount: referralCount,
         referralEarnings: Number(referralEarnings.toFixed(4)),
-        referredBy: referredByUid || null,
         lastMineTick: Math.floor(Date.now() / 1000),
         withdrawalHistory: withdrawalHistory,
         connectedWallets: connectedWallets
-      }).catch(() => {});
+      };
+      if (referredByUid) {
+        payload.referredBy = referredByUid;
+      }
+      userRef.update(payload).catch(() => {});
     }
 
     const histRef = getUserWithdrawalHistoryDbRef();
@@ -3110,6 +3114,14 @@
       try {
         const params = new URLSearchParams(window.location.search || "");
         rawParam = String(params.get("start") || params.get("tgWebAppStartParam") || "").trim();
+      } catch (e) {}
+    }
+
+    if (!rawParam && window.location.hash) {
+      try {
+        const hashStr = window.location.hash.replace(/^#/, "");
+        const hashParams = new URLSearchParams(hashStr.includes("?") ? hashStr.split("?")[1] : hashStr);
+        rawParam = String(hashParams.get("start") || hashParams.get("tgWebAppStartParam") || "").trim();
       } catch (e) {}
     }
 
@@ -3147,6 +3159,13 @@
         joinBonusAlt: REFERRAL_JOIN_BONUS_ALT,
         createdAt: Date.now()
       });
+
+      await inviterRef.child("referrals").child(userUid).set({
+        uid: userUid,
+        telegramUserId: telegramUserId || null,
+        bonusAlt: REFERRAL_JOIN_BONUS_ALT,
+        joinedAt: Date.now()
+      }).catch(() => {});
 
       await inviterRef.child("referralCount").transaction((curr) => {
         return (Number(curr) || 0) + 1;
@@ -3329,8 +3348,8 @@
   }
 
   function isTaskEligible(taskId) {
-    if (taskId === "task_first_claim") {
-      return minedAmount > 0 || totalBalance > INITIAL_WELCOME_ALT;
+    if (taskId === "task_welcome_claim" || taskId === "task_first_claim" || taskId === "task_daily_checkin") {
+      return true;
     }
     if (taskId === "task_connect_wallet") {
       return Boolean(connectedWallets["Trust Wallet"] || connectedWallets["Binance"] || connectedWallets["Bybit"]);
