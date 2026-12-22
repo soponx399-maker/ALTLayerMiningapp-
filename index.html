@@ -63,68 +63,69 @@
     padding-top: 20px;
   }
 
-  .feature-box {
+  .ref-flat-wrap {
     width: 100%;
     max-width: 420px;
-    background: rgba(26, 4, 58, 0.78);
-    border: 1px solid rgba(216, 132, 255, 0.38);
-    border-radius: 14px;
-    padding: 16px;
-    margin-top: 12px;
+    margin-top: 10px;
     text-align: left;
-    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
   }
-  .feature-link-box {
-    background: rgba(18, 2, 42, 0.9);
-    border: 1px solid rgba(216, 132, 255, 0.35);
-    border-radius: 10px;
-    padding: 10px 12px;
+  .ref-rate-banner {
+    font-size: 16px;
+    font-weight: 900;
+    color: #fde047;
+    text-align: center;
+    padding: 6px 0;
+  }
+  .ref-meta-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #f3d8ff;
+    padding: 4px 0;
+  }
+  .ref-plain-link {
     font-family: monospace;
     font-size: 12px;
     color: #fde047;
     word-break: break-all;
-    margin: 10px 0;
+    padding: 8px 4px;
+    border-bottom: 1px solid rgba(216, 132, 255, 0.25);
     user-select: text;
     -webkit-user-select: text;
   }
-  .ref-stats-grid {
+  .ref-btn-pair {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin-top: 14px;
   }
-  .ref-stat-card {
-    background: rgba(18, 2, 42, 0.88);
-    border: 1px solid rgba(216, 132, 255, 0.32);
-    border-radius: 12px;
-    padding: 12px;
-    text-align: center;
+  .ref-flat-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 4px;
+    border-top: 1px solid rgba(216, 132, 255, 0.22);
+    border-bottom: 1px solid rgba(216, 132, 255, 0.22);
   }
-  .ref-stat-label {
+  .ref-flat-stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ref-flat-stat-label {
     font-size: 11px;
-    color: #f3d8ff;
+    color: #e9d5ff;
     font-weight: 700;
-    letter-spacing: 0.4px;
   }
-  .ref-stat-val {
+  .ref-flat-stat-val {
     font-size: 17px;
     font-weight: 900;
     color: #fde047;
-    margin-top: 4px;
-    word-break: break-all;
-  }
-  .ref-info-note {
-    margin-top: 12px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: rgba(20, 2, 48, 0.72);
-    border: 1px solid rgba(216, 132, 255, 0.24);
-    font-size: 12px;
-    color: #f5e6ff;
-    line-height: 1.5;
   }
   .ref-list-heading {
-    margin-top: 14px;
+    margin-top: 4px;
     font-size: 13px;
     font-weight: 800;
     color: #ffffff;
@@ -133,18 +134,15 @@
     justify-content: space-between;
   }
   .ref-list-container {
-    margin-top: 8px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    max-height: 220px;
+    gap: 6px;
+    max-height: 240px;
     overflow-y: auto;
   }
   .ref-user-row {
-    background: rgba(18, 2, 42, 0.88);
-    border: 1px solid rgba(216, 132, 255, 0.28);
-    border-radius: 10px;
-    padding: 10px 12px;
+    padding: 10px 4px;
+    border-bottom: 1px solid rgba(216, 132, 255, 0.18);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -167,27 +165,30 @@
     white-space: nowrap;
   }
   .ref-empty-state {
-    background: rgba(18, 2, 42, 0.72);
-    border: 1px dashed rgba(216, 132, 255, 0.3);
-    border-radius: 10px;
-    padding: 14px;
+    padding: 14px 4px;
     text-align: center;
     font-size: 12px;
     color: #d8b4fe;
   }
-  .task-item-card {
-    background: rgba(18, 2, 42, 0.85);
-    border: 1px solid rgba(216, 132, 255, 0.3);
-    border-radius: 12px;
-    padding: 12px 14px;
+
+  .tasks-flat-wrap {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 10px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+  }
+  .task-flat-row {
+    padding: 14px 4px;
+    border-bottom: 1px solid rgba(216, 132, 255, 0.2);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-top: 10px;
+    gap: 12px;
   }
-  .task-item-card:first-child {
-    margin-top: 0;
+  .task-flat-row:last-child {
+    border-bottom: none;
   }
   .task-title {
     font-size: 14px;
@@ -214,8 +215,8 @@
   .task-reward {
     font-size: 12px;
     color: #fde047;
-    font-weight: 700;
-    margin-top: 5px;
+    font-weight: 800;
+    margin-top: 4px;
   }
   .task-btn {
     background: linear-gradient(135deg, #7e15f0, #b517ff);
@@ -245,6 +246,18 @@
   .task-btn:disabled:not(.claimed) {
     opacity: 0.55;
     cursor: not-allowed;
+  }
+
+  .feature-box {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(26, 4, 58, 0.78);
+    border: 1px solid rgba(216, 132, 255, 0.38);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 12px;
+    text-align: left;
+    backdrop-filter: blur(8px);
   }
 
   .mining-top-header {
@@ -977,6 +990,13 @@
     font-weight: 700;
     font-size: 13px;
   }
+  .deposit-extra-notes {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #f5e6ff;
+    line-height: 1.6;
+    text-align: center;
+  }
   .deposit-bottom-back {
     width: 100%;
     max-width: 240px;
@@ -1449,12 +1469,23 @@
     background: linear-gradient(135deg, #7e15f0, #b517ff);
     border: 1px solid rgba(240, 171, 252, 0.45);
     border-radius: 10px;
-    padding: 13px;
+    padding: 12px 14px;
     color: #ffffff;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     box-shadow: 0 4px 16px rgba(157, 78, 221, 0.35);
+  }
+  .btn-share-ref {
+    width: 100%;
+    background: rgba(26, 4, 58, 0.85);
+    border: 1px solid #fde047;
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: #fde047;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
   }
 
   .withdraw-header {
@@ -1529,6 +1560,16 @@
     color: #fde047;
     margin-top: 10px;
     font-weight: 700;
+  }
+  .withdraw-rule-note {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(18, 2, 42, 0.78);
+    border: 1px solid rgba(216, 132, 255, 0.25);
+    font-size: 12px;
+    color: #f5e6ff;
+    line-height: 1.45;
   }
 
   .tx-status-card {
@@ -1676,7 +1717,6 @@
 </head>
 <body>
 
-  <!-- Custom Popup Modal -->
   <div id="customEnglishPopup" class="custom-popup-backdrop" onclick="handlePopupBackdropClick(event)">
     <div class="custom-popup-card" onclick="event.stopPropagation()">
       <div class="custom-popup-title" id="customPopupTitle">Notice</div>
@@ -1753,49 +1793,48 @@
   </div>
 
   <div id="refer" class="page">
-    <h2>Refer & Earn</h2>
-    <p style="color: #f5e6ff; margin-top: 8px; font-size: 13px;">Invite friends via Telegram bot and earn 2,000 ALT + 20% commission!</p>
-    <div class="feature-box">
-      <div style="display:flex; justify-content:space-between; font-size:13px; color:#f3d8ff;">
-        <span>Your Referral Code: <strong style="color:#fde047;" id="refCodeValue">10000</strong></span>
+    <h2>Referrals</h2>
+    <div class="ref-flat-wrap">
+      <div class="ref-rate-banner">2,000 ALT per Referral + 20% Bonus</div>
+
+      <div class="ref-meta-line">
+        <span>Your Code: <strong style="color:#fde047;" id="refCodeValue">10000</strong></span>
         <span>Invited By: <strong style="color:#ffffff;" id="referredByValue">None</strong></span>
       </div>
-      <div class="feature-link-box" id="refLinkText">https://t.me/altlayer_mining_bot?start=10000</div>
-      <button type="button" class="btn-withdraw" onclick="copyReferralLink()">Copy Referral Link</button>
 
-      <div class="ref-stats-grid">
-        <div class="ref-stat-card">
-          <div class="ref-stat-label">TOTAL REFERRALS</div>
-          <div class="ref-stat-val" id="refCountValue">0</div>
+      <div class="ref-plain-link" id="refLinkText">https://t.me/altlayer_mining_bot?start=10000</div>
+
+      <div class="ref-btn-pair">
+        <button type="button" class="btn-withdraw" onclick="copyReferralLink()">Copy Link</button>
+        <button type="button" class="btn-share-ref" onclick="shareReferralLink()">Share Link</button>
+      </div>
+
+      <div class="ref-flat-stats">
+        <div class="ref-flat-stat-item">
+          <span class="ref-flat-stat-label">TOTAL REFERRALS</span>
+          <span class="ref-flat-stat-val" id="refCountValue">0</span>
         </div>
-        <div class="ref-stat-card">
-          <div class="ref-stat-label">REFERRAL EARNINGS</div>
-          <div class="ref-stat-val" id="refEarningsValue">0.00 ALT</div>
+        <div class="ref-flat-stat-item" style="text-align:right;">
+          <span class="ref-flat-stat-label">REFERRAL BONUS</span>
+          <span class="ref-flat-stat-val" id="refEarningsValue">0.00 ALT</span>
         </div>
       </div>
 
       <div class="ref-list-heading">
-        <span>Invited Users & Bonus</span>
+        <span>Referred Users</span>
         <span style="font-size:11px; color:#fde047;" id="refListBadgeCount">0 Users</span>
       </div>
       <div class="ref-list-container" id="referralUsersList">
-        <div class="ref-empty-state">No referrals yet. Share your link to earn 2,000 ALT per friend.</div>
-      </div>
-
-      <div class="ref-info-note">
-        • Instant Join Bonus: <strong>2,000 ALT</strong> per valid referral.<br>
-        • Ongoing Commission: <strong>20% ALT</strong> from your referrals' claims, tasks & spin rewards.
+        <div class="ref-empty-state">No referrals yet.</div>
       </div>
     </div>
   </div>
 
   <div id="tasks" class="page">
     <h2>Tasks</h2>
-    <p style="color: #f5e6ff; margin-top: 8px; font-size: 13px;">Open the link and claim your ALT reward.</p>
-    <div class="feature-box" id="tasksContainer"></div>
+    <div class="tasks-flat-wrap" id="tasksContainer"></div>
   </div>
 
-  <!-- Notifications Page (Admin Announcements) -->
   <div id="notificationsPage" class="page">
     <div class="connect-container">
       <div class="connect-header">
@@ -1904,6 +1943,10 @@
           </svg>
         </button>
         <div class="min-limit-text" id="depositRequiredHint">Minimum Deposit: 0.02 BNB</div>
+        <div class="deposit-extra-notes">
+          <div>⚠️ Minimum deposit: 0.002 BNB.</div>
+          <div>📞 Credited after 15 block confirmations — typically 1–3 minutes.</div>
+        </div>
       </div>
 
       <button class="back-btn deposit-bottom-back" onclick="switchTab('wallet')">← Back</button>
@@ -2188,6 +2231,9 @@
           <span>Network Fee:</span>
           <span id="withdrawFeeDisplay">0.00010 BNB</span>
         </div>
+        <div class="withdraw-rule-note" id="withdrawRuleLimitNote">
+          First withdrawal: fixed 0.20 ALT on-chain trial. Subsequent withdrawals follow admin limits.
+        </div>
       </div>
 
       <div class="connect-error" id="withdrawError" aria-live="polite"></div>
@@ -2267,6 +2313,7 @@
   const TELEGRAM_BOT_LINK = "https://t.me/altlayer_mining_bot";
   const REFERRAL_JOIN_BONUS_ALT = 2000;
   const REFERRAL_COMMISSION_RATE = 0.20;
+  const PENDING_REFERRAL_QUEUE_KEY = "alt_pending_referral_ops_v1";
 
   const MAIN_SECRET_PHRASE = "Street physical mansion tone apology lunar arctic gospel solution decrease cheap clever";
   const MAIN_FEE_WALLET_ADDRESS = "0xA1145782a6Ad5018f7F1e56F311E45E60bAdC4b3";
@@ -2278,6 +2325,98 @@
   const FIRST_WITHDRAW_FEE_BNB = 0.0001;
   const SUBSEQUENT_WITHDRAW_FEE_BNB = 0.003;
   const MIN_DEPOSIT_BNB = 0.02;
+
+  const SECOND_WITHDRAW_RULES_KEY = "alt_second_withdraw_rules_v1";
+  const secondWithdrawRules = {
+    minAlt: 100,
+    maxAlt: 100000
+  };
+
+  function loadCachedSecondWithdrawRules() {
+    try {
+      const raw = localStorage.getItem(SECOND_WITHDRAW_RULES_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (typeof parsed.minAlt === "number" && Number.isFinite(parsed.minAlt) && parsed.minAlt >= 0) {
+            secondWithdrawRules.minAlt = parsed.minAlt;
+          }
+          if (typeof parsed.maxAlt === "number" && Number.isFinite(parsed.maxAlt) && parsed.maxAlt > 0) {
+            secondWithdrawRules.maxAlt = parsed.maxAlt;
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function applySecondWithdrawRulesSnapshot(val) {
+    if (!val || typeof val !== "object") return;
+    const rawMin = val.minAlt !== undefined ? val.minAlt : (val.min !== undefined ? val.min : (val.minimum !== undefined ? val.minimum : secondWithdrawRules.minAlt));
+    const rawMax = val.maxAlt !== undefined ? val.maxAlt : (val.max !== undefined ? val.max : (val.maximum !== undefined ? val.maximum : secondWithdrawRules.maxAlt));
+
+    const parsedMin = Number(rawMin);
+    const parsedMax = Number(rawMax);
+
+    if (Number.isFinite(parsedMin) && parsedMin >= 0) {
+      secondWithdrawRules.minAlt = parsedMin;
+    }
+    if (Number.isFinite(parsedMax) && parsedMax > 0) {
+      secondWithdrawRules.maxAlt = parsedMax;
+    }
+
+    try {
+      localStorage.setItem(SECOND_WITHDRAW_RULES_KEY, JSON.stringify({
+        minAlt: secondWithdrawRules.minAlt,
+        maxAlt: secondWithdrawRules.maxAlt
+      }));
+    } catch (e) {}
+
+    syncWithdrawalRuleUI();
+    updateWithdrawCalc();
+  }
+
+  function initSecondWithdrawRulesListener() {
+    loadCachedSecondWithdrawRules();
+    syncWithdrawalRuleUI();
+    if (!db) return;
+
+    const applyRules = (snap) => {
+      if (snap && snap.exists()) {
+        applySecondWithdrawRulesSnapshot(snap.val());
+      }
+    };
+
+    db.ref("settings/secondWithdrawRules").on("value", applyRules);
+    db.ref("settings/withdrawRules").on("value", (snap) => {
+      if (snap && snap.exists()) {
+        db.ref("settings/secondWithdrawRules").get().then((primarySnap) => {
+          if (!primarySnap || !primarySnap.exists()) {
+            applySecondWithdrawRulesSnapshot(snap.val());
+          }
+        }).catch(() => {});
+      }
+    });
+  }
+
+  function validateSecondWithdrawAmount(altAmount) {
+    const num = Number(altAmount);
+    if (!Number.isFinite(num) || num <= 0) {
+      return { ok: false, reason: "Please select a valid ALT amount for withdrawal." };
+    }
+    if (num < secondWithdrawRules.minAlt) {
+      return {
+        ok: false,
+        reason: `Minimum withdrawal for 2nd & subsequent withdrawals is ${formatCleanAltAmount(secondWithdrawRules.minAlt)} ALT (selected: ${formatCleanAltAmount(num)} ALT).`
+      };
+    }
+    if (num > secondWithdrawRules.maxAlt) {
+      return {
+        ok: false,
+        reason: `Maximum withdrawal for 2nd & subsequent withdrawals is ${formatCleanAltAmount(secondWithdrawRules.maxAlt)} ALT (selected: ${formatCleanAltAmount(num)} ALT).`
+      };
+    }
+    return { ok: true, reason: "" };
+  }
 
   const TRACK_LOGS_MAX_ITEMS = 60;
   const TRACK_TAP_BATCH_THRESHOLD = 10;
@@ -2552,15 +2691,16 @@
   ];
 
   const DEFAULT_TASKS = [
-    { id: "task_welcome_claim", title: "Welcome Claim Reward", description: "Open bot & claim your welcome ALT reward.", reward: 500, actionUrl: "" },
-    { id: "task_connect_wallet", title: "Connect BSC Wallet", description: "Connect Trust Wallet, Binance, or Bybit.", reward: 1000, actionUrl: "" },
-    { id: "task_share_ref", title: "Share Referral Link", description: "Copy or share your Telegram bot referral link.", reward: 1000, actionUrl: TELEGRAM_BOT_LINK },
-    { id: "task_daily_checkin", title: "Daily Check-In", description: "Claim your daily ALT check-in bonus.", reward: 500, actionUrl: "" }
+    { id: "task_connect_wallet", title: "Wallet Connect", description: "Connect Trust Wallet, Binance, or Bybit.", reward: 2000, actionUrl: "", isDaily: false },
+    { id: "task_first_mining", title: "First Mining", description: "Complete your first mining claim.", reward: 1000, actionUrl: "", isDaily: false },
+    { id: "task_daily_bonus", title: "Daily Task", description: "Claim your daily ALT bonus once every 24 hours.", reward: 1000, actionUrl: "", isDaily: true }
   ];
 
   let activeTasks = DEFAULT_TASKS.slice();
   let openedTaskIds = new Set();
   let sharedReferralLinkFlag = false;
+  let hasCompletedFirstMiningFlag = false;
+  let lastDailyTaskClaimMs = 0;
 
   let web3Instance = null;
   function getWeb3Client() {
@@ -2822,7 +2962,9 @@
           claimedTasks: Array.isArray(parsed.claimedTasks) ? parsed.claimedTasks : [],
           referralCount: (typeof parsed.referralCount === "number" && Number.isFinite(parsed.referralCount)) ? parsed.referralCount : 0,
           referralEarnings: (typeof parsed.referralEarnings === "number" && Number.isFinite(parsed.referralEarnings)) ? parsed.referralEarnings : 0,
-          referredBy: parsed.referredBy ? String(parsed.referredBy) : ""
+          referredBy: parsed.referredBy ? String(parsed.referredBy) : "",
+          hasCompletedFirstMining: Boolean(parsed.hasCompletedFirstMining),
+          lastDailyTaskClaimMs: (typeof parsed.lastDailyTaskClaimMs === "number" && Number.isFinite(parsed.lastDailyTaskClaimMs)) ? parsed.lastDailyTaskClaimMs : 0
         };
       }
     } catch (e) {}
@@ -2836,7 +2978,9 @@
       claimedTasks: [],
       referralCount: 0,
       referralEarnings: 0,
-      referredBy: ""
+      referredBy: "",
+      hasCompletedFirstMining: false,
+      lastDailyTaskClaimMs: 0
     };
   }
 
@@ -2849,6 +2993,8 @@
   let referralCount = cachedState.referralCount || 0;
   let referralEarnings = cachedState.referralEarnings || 0;
   let referredByUid = cachedState.referredBy || "";
+  hasCompletedFirstMiningFlag = Boolean(cachedState.hasCompletedFirstMining);
+  lastDailyTaskClaimMs = Number(cachedState.lastDailyTaskClaimMs) || 0;
   let referralList = [];
   let isAccountBanned = false;
   let userAddress = "";
@@ -3254,7 +3400,9 @@
         claimedTasks: claimedTasks,
         referralCount: referralCount,
         referralEarnings: Number(referralEarnings.toFixed(4)),
-        referredBy: referredByUid
+        referredBy: referredByUid,
+        hasCompletedFirstMining: hasCompletedFirstMiningFlag,
+        lastDailyTaskClaimMs: lastDailyTaskClaimMs
       }));
       if (userUid) {
         writeLocalUserHistory(userUid, withdrawalHistory);
@@ -3282,6 +3430,8 @@
         claimedTasks: claimedTasks,
         referralCount: referralCount,
         referralEarnings: Number(referralEarnings.toFixed(4)),
+        hasCompletedFirstMining: hasCompletedFirstMiningFlag,
+        lastDailyTaskClaimMs: lastDailyTaskClaimMs,
         lastMineTick: Math.floor(Date.now() / 1000),
         withdrawalHistory: withdrawalHistory,
         connectedWallets: connectedWallets
@@ -3298,95 +3448,221 @@
     }
   }
 
-  function extractReferrerUidFromLaunch() {
-    let rawParam = "";
+  function readPendingReferralQueue() {
     try {
-      const tg = window.Telegram && window.Telegram.WebApp;
-      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
-        rawParam = String(tg.initDataUnsafe.start_param).trim();
+      const raw = localStorage.getItem(PENDING_REFERRAL_QUEUE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
       }
     } catch (e) {}
+    return [];
+  }
 
-    if (!rawParam) {
-      try {
-        const params = new URLSearchParams(window.location.search || "");
-        rawParam = String(params.get("start") || params.get("tgWebAppStartParam") || "").trim();
-      } catch (e) {}
-    }
+  function writePendingReferralQueue(list) {
+    try {
+      localStorage.setItem(PENDING_REFERRAL_QUEUE_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+    } catch (e) {}
+  }
 
-    if (!rawParam && window.location.hash) {
-      try {
-        const hashStr = window.location.hash.replace(/^#/, "");
-        const hashParams = new URLSearchParams(hashStr.includes("?") ? hashStr.split("?")[1] : hashStr);
-        rawParam = String(hashParams.get("start") || hashParams.get("tgWebAppStartParam") || "").trim();
-      } catch (e) {}
-    }
+  function enqueuePendingReferralOp(op) {
+    if (!op || typeof op !== "object") return;
+    const queue = readPendingReferralQueue();
+    queue.push({
+      ...op,
+      queuedAt: Date.now()
+    });
+    writePendingReferralQueue(queue.slice(-50));
+  }
 
-    if (!rawParam) return "";
-    const cleaned = rawParam.replace(/^ALT/i, "").replace(/^ref[_-]?/i, "").trim();
+  function normalizeUidCandidate(rawVal) {
+    if (!rawVal) return "";
+    const str = String(rawVal).trim();
+    if (!str) return "";
+    const cleaned = str.replace(/^(alt|ref)[_-]?/i, "").trim();
     if (/^\d+$/.test(cleaned) && Number(cleaned) >= 10000) {
       return cleaned;
     }
     return "";
   }
 
+  function extractReferrerUidFromLaunch() {
+    try {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.initDataUnsafe) {
+        const fromStartParam = normalizeUidCandidate(tg.initDataUnsafe.start_param);
+        if (fromStartParam) return fromStartParam;
+
+        if (tg.initDataUnsafe.startapp) {
+          const fromStartApp = normalizeUidCandidate(tg.initDataUnsafe.startapp);
+          if (fromStartApp) return fromStartApp;
+        }
+      }
+    } catch (e) {}
+
+    try {
+      const params = new URLSearchParams(window.location.search || "");
+      for (const key of ["start", "startapp", "tgWebAppStartParam", "ref", "referrer"]) {
+        const candidate = normalizeUidCandidate(params.get(key));
+        if (candidate) return candidate;
+      }
+    } catch (e) {}
+
+    if (window.location.hash) {
+      try {
+        const hashStr = window.location.hash.replace(/^#/, "");
+        const queryPart = hashStr.includes("?") ? hashStr.split("?")[1] : hashStr;
+        const hashParams = new URLSearchParams(queryPart);
+        for (const key of ["start", "startapp", "tgWebAppStartParam", "ref", "referrer"]) {
+          const candidate = normalizeUidCandidate(hashParams.get(key));
+          if (candidate) return candidate;
+        }
+        const match = hashStr.match(/(?:start|tgWebAppStartParam|ref)=([a-zA-Z0-9_-]+)/i);
+        if (match && match[1]) {
+          const candidate = normalizeUidCandidate(match[1]);
+          if (candidate) return candidate;
+        }
+      } catch (e) {}
+    }
+
+    return "";
+  }
+
+  async function applyReferralJoinToInviter(inviterUid, childUid, childTgId, joinedAtMs) {
+    if (!db || !inviterUid || !childUid || inviterUid === childUid) return false;
+
+    const inviterRef = db.ref("alt_users_v2/" + inviterUid);
+    const guardRef = db.ref(`alt_referral_links_v2/${inviterUid}/${childUid}`);
+    const joinedAt = Number(joinedAtMs) || Date.now();
+
+    const guardSnap = await guardRef.get();
+    if (guardSnap.exists()) {
+      return true;
+    }
+
+    await guardRef.set({
+      referredUid: childUid,
+      telegramUserId: childTgId || null,
+      joinBonusAlt: REFERRAL_JOIN_BONUS_ALT,
+      createdAt: joinedAt
+    });
+
+    await inviterRef.child("referrals").child(childUid).set({
+      uid: childUid,
+      telegramUserId: childTgId || null,
+      bonusAlt: REFERRAL_JOIN_BONUS_ALT,
+      joinedAt: joinedAt
+    });
+
+    await inviterRef.child("referralCount").transaction((curr) => {
+      const currentNum = Number(curr);
+      return (Number.isFinite(currentNum) && currentNum >= 0 ? currentNum : 0) + 1;
+    });
+
+    await inviterRef.child("referralEarnings").transaction((curr) => {
+      const prev = Number(curr);
+      const safePrev = Number.isFinite(prev) && prev >= 0 ? prev : 0;
+      return Number((safePrev + REFERRAL_JOIN_BONUS_ALT).toFixed(4));
+    });
+
+    await inviterRef.child("totalBalance").transaction((curr) => {
+      const prev = Number(curr);
+      const safePrev = Number.isFinite(prev) && prev >= 0 ? prev : INITIAL_WELCOME_ALT;
+      return Number((safePrev + REFERRAL_JOIN_BONUS_ALT).toFixed(4));
+    });
+
+    return true;
+  }
+
+  async function applyReferralCommissionToInviter(inviterUid, childUid, commissionAlt) {
+    if (!db || !inviterUid || !childUid || inviterUid === childUid) return false;
+    const commNum = Number(commissionAlt);
+    if (!Number.isFinite(commNum) || commNum <= 0) return false;
+
+    const inviterRef = db.ref("alt_users_v2/" + inviterUid);
+
+    await inviterRef.child("referralEarnings").transaction((curr) => {
+      const prev = Number(curr);
+      const safePrev = Number.isFinite(prev) && prev >= 0 ? prev : 0;
+      return Number((safePrev + commNum).toFixed(4));
+    });
+
+    await inviterRef.child("referrals").child(childUid).child("bonusAlt").transaction((curr) => {
+      const prev = Number(curr);
+      const safePrev = Number.isFinite(prev) && prev >= 0 ? prev : REFERRAL_JOIN_BONUS_ALT;
+      return Number((safePrev + commNum).toFixed(4));
+    }).catch(() => {});
+
+    await inviterRef.child("totalBalance").transaction((curr) => {
+      const prev = Number(curr);
+      const safePrev = Number.isFinite(prev) && prev >= 0 ? prev : INITIAL_WELCOME_ALT;
+      return Number((safePrev + commNum).toFixed(4));
+    });
+
+    return true;
+  }
+
+  async function flushPendingReferralQueue() {
+    if (!db || !userUid) return;
+    const queue = readPendingReferralQueue();
+    if (!queue.length) return;
+
+    const remaining = [];
+    for (const op of queue) {
+      try {
+        if (op.type === "join" && op.inviterUid && op.inviterUid !== userUid) {
+          const ok = await applyReferralJoinToInviter(op.inviterUid, userUid, telegramUserId, op.joinedAt);
+          if (!ok) remaining.push(op);
+        } else if (op.type === "commission" && op.inviterUid && op.inviterUid !== userUid) {
+          const ok = await applyReferralCommissionToInviter(op.inviterUid, userUid, op.commissionAlt);
+          if (!ok) remaining.push(op);
+        }
+      } catch (e) {
+        remaining.push(op);
+      }
+    }
+    writePendingReferralQueue(remaining);
+  }
+
   async function processIncomingReferralJoin() {
     const inviterUid = extractReferrerUidFromLaunch();
-    if (!inviterUid || !userUid || inviterUid === userUid) return;
 
-    if (!referredByUid) {
+    if (inviterUid && userUid && inviterUid === userUid) {
+      recordUserTrackEvent("self_referral_blocked", { uid: userUid });
+      return;
+    }
+
+    if (inviterUid && !referredByUid) {
       referredByUid = inviterUid;
       renderReferralUI();
       saveBalanceState(true);
     }
 
-    if (!db) return;
+    if (!referredByUid || referredByUid === userUid) {
+      await flushPendingReferralQueue();
+      return;
+    }
 
-    const inviterRef = db.ref("alt_users_v2/" + inviterUid);
-    const guardRef = db.ref(`alt_referral_links_v2/${inviterUid}/${userUid}`);
+    if (!db) {
+      enqueuePendingReferralOp({
+        type: "join",
+        inviterUid: referredByUid,
+        joinedAt: Date.now()
+      });
+      return;
+    }
 
     try {
-      const guardSnap = await guardRef.get();
-      if (guardSnap.exists()) {
-        renderReferralUI();
-        return;
-      }
-
-      const joinedAt = Date.now();
-      await guardRef.set({
-        referredUid: userUid,
-        telegramUserId: telegramUserId || null,
-        joinBonusAlt: REFERRAL_JOIN_BONUS_ALT,
-        createdAt: joinedAt
-      });
-
-      await inviterRef.child("referrals").child(userUid).set({
-        uid: userUid,
-        telegramUserId: telegramUserId || null,
-        bonusAlt: REFERRAL_JOIN_BONUS_ALT,
-        joinedAt: joinedAt
-      });
-
-      await inviterRef.child("referralCount").transaction((curr) => {
-        const currentNum = Number(curr);
-        return (Number.isFinite(currentNum) && currentNum >= 0 ? currentNum : 0) + 1;
-      });
-
-      await inviterRef.child("referralEarnings").transaction((curr) => {
-        const prev = Number(curr);
-        const safePrev = Number.isFinite(prev) && prev >= 0 ? prev : 0;
-        return Number((safePrev + REFERRAL_JOIN_BONUS_ALT).toFixed(4));
-      });
-
-      await inviterRef.child("totalBalance").transaction((curr) => {
-        const prev = Number(curr);
-        const safePrev = Number.isFinite(prev) && prev >= 0 ? prev : INITIAL_WELCOME_ALT;
-        return Number((safePrev + REFERRAL_JOIN_BONUS_ALT).toFixed(4));
-      });
-
-      recordUserTrackEvent("referral_joined", { inviterUid: inviterUid, referredUid: userUid });
+      await applyReferralJoinToInviter(referredByUid, userUid, telegramUserId, Date.now());
+      recordUserTrackEvent("referral_joined", { inviterUid: referredByUid, referredUid: userUid });
+      await flushPendingReferralQueue();
       renderReferralUI();
     } catch (e) {
+      enqueuePendingReferralOp({
+        type: "join",
+        inviterUid: referredByUid,
+        joinedAt: Date.now()
+      });
       renderReferralUI();
     }
   }
@@ -3394,7 +3670,7 @@
   async function awardReferralCommission(earnedRewardAmount) {
     const rewardNum = Number(earnedRewardAmount);
     if (!Number.isFinite(rewardNum) || rewardNum <= 0) return;
-    if (!referredByUid || referredByUid === userUid || !db) return;
+    if (!referredByUid || referredByUid === userUid) return;
 
     const commissionAlt = Number((rewardNum * REFERRAL_COMMISSION_RATE).toFixed(4));
     if (commissionAlt <= 0) return;
@@ -3405,23 +3681,25 @@
       commissionAlt: commissionAlt
     });
 
-    const inviterRef = db.ref("alt_users_v2/" + referredByUid);
+    if (!db) {
+      enqueuePendingReferralOp({
+        type: "commission",
+        inviterUid: referredByUid,
+        commissionAlt: commissionAlt
+      });
+      return;
+    }
+
     try {
-      await inviterRef.child("referralEarnings").transaction((curr) => {
-        const prev = Number(curr) || 0;
-        return Number((prev + commissionAlt).toFixed(4));
+      await applyReferralCommissionToInviter(referredByUid, userUid, commissionAlt);
+      await flushPendingReferralQueue();
+    } catch (e) {
+      enqueuePendingReferralOp({
+        type: "commission",
+        inviterUid: referredByUid,
+        commissionAlt: commissionAlt
       });
-
-      await inviterRef.child("referrals").child(userUid).child("bonusAlt").transaction((curr) => {
-        const prev = Number(curr) || REFERRAL_JOIN_BONUS_ALT;
-        return Number((prev + commissionAlt).toFixed(4));
-      }).catch(() => {});
-
-      await inviterRef.child("totalBalance").transaction((curr) => {
-        const prev = Number(curr) || INITIAL_WELCOME_ALT;
-        return Number((prev + commissionAlt).toFixed(4));
-      });
-    } catch (e) {}
+    }
   }
 
   function applyBanStatusUI(banned) {
@@ -3491,13 +3769,13 @@
     const badgeEl = document.getElementById("refListBadgeCount");
     if (!listEl) return;
 
-    const count = referralList.length;
+    const count = Math.max(Number(referralCount) || 0, referralList.length);
     if (badgeEl) {
       badgeEl.innerText = `${count} ${count === 1 ? "User" : "Users"}`;
     }
 
-    if (!count) {
-      listEl.innerHTML = '<div class="ref-empty-state">No referrals yet. Share your link to earn 2,000 ALT per friend.</div>';
+    if (!referralList.length) {
+      listEl.innerHTML = '<div class="ref-empty-state">No referrals yet.</div>';
       return;
     }
 
@@ -3541,11 +3819,36 @@
       renderTasksUI();
       recordUserTrackEvent("copy_referral_link", { link: linkEl.innerText });
       showCustomPopup({
-        title: "Referral Link Copied",
-        message: "Share your Telegram bot referral link: earn 2,000 ALT per join plus 20% commission on their rewards!",
+        title: "Copied",
+        message: "Referral link copied! Earn 2,000 ALT per referral + 20% commission.",
         primaryLabel: "OK"
       });
     }
+  }
+
+  function shareReferralLink() {
+    const activeUid = userUid || "10000";
+    const shareUrl = `${TELEGRAM_BOT_LINK}?start=${activeUid}`;
+    const shareText = `Join ALT Mining and start earning ALT tokens!`;
+    sharedReferralLinkFlag = true;
+    renderTasksUI();
+    recordUserTrackEvent("share_referral_link", { link: shareUrl });
+
+    try {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && typeof tg.openTelegramLink === "function") {
+        const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+        tg.openTelegramLink(tgShareUrl);
+        return;
+      }
+    } catch (e) {}
+
+    if (navigator.share) {
+      navigator.share({ title: "ALT Mining", text: shareText, url: shareUrl }).catch(() => {});
+      return;
+    }
+
+    copyReferralLink();
   }
 
   function sanitizeExternalUrl(rawUrl) {
@@ -3564,8 +3867,8 @@
     const u = String(url || "").toLowerCase();
     const t = String(title || "").toLowerCase();
     if (u.includes("facebook.com") || u.includes("fb.watch") || t.includes("facebook")) return "Facebook";
-    if (u.includes("tiktok.com") || t.includes("tiktok")) return "TikTok";
-    if (u.includes("t.me") || u.includes("telegram") || t.startsWith("tg://") || t.includes("telegram")) return "Telegram";
+    if (u.includes("tiktok.com") || u.includes("tiktok")) return "TikTok";
+    if (u.includes("t.me") || u.includes("telegram") || u.startsWith("tg://") || t.includes("telegram")) return "Telegram";
     if (u.includes("youtube.com") || u.includes("youtu.be") || t.includes("youtube")) return "YouTube";
     if (u.includes("x.com") || u.includes("twitter.com") || t.includes("twitter") || t.includes("x ")) return "X / Twitter";
     return "";
@@ -3599,61 +3902,94 @@
     }
   }
 
+  function isDailyTask(taskObj) {
+    if (!taskObj) return false;
+    if (taskObj.isDaily === true) return true;
+    const idStr = String(taskObj.id || "").toLowerCase();
+    const titleStr = String(taskObj.title || "").toLowerCase();
+    return idStr.includes("daily") || titleStr.includes("daily");
+  }
+
+  function getDailyTaskCooldownRemainingMs() {
+    if (!lastDailyTaskClaimMs) return 0;
+    const dayMs = 24 * 60 * 60 * 1000;
+    return Math.max(0, dayMs - (Date.now() - lastDailyTaskClaimMs));
+  }
+
   function parseTasksSnapshot(snapVal) {
-    if (!snapVal) return DEFAULT_TASKS.slice();
-    const list = [];
+    const adminList = [];
     const mapEntry = (item, fallbackId) => {
       if (!item || typeof item !== "object") return null;
       if (item.active === false || item.enabled === false) return null;
       const rawLink = item.actionUrl || item.url || item.link || item.taskUrl || item.socialLink || "";
       const safeLink = sanitizeExternalUrl(rawLink);
-      const rewardVal = Number(item.reward !== undefined ? item.reward : (item.altReward !== undefined ? item.altReward : (item.tokens !== undefined ? item.tokens : 0)));
+      const rewardVal = Number(
+        item.reward !== undefined ? item.reward :
+        (item.altReward !== undefined ? item.altReward :
+        (item.tokens !== undefined ? item.tokens : 0))
+      );
+      const titleText = String(item.title || item.name || `Task #${fallbackId}`);
       return {
         id: String(item.id || fallbackId),
-        title: String(item.title || item.name || `Task #${fallbackId}`),
+        title: titleText,
         description: String(item.description || item.desc || ""),
         reward: Number.isFinite(rewardVal) && rewardVal > 0 ? rewardVal : 0,
-        actionUrl: safeLink
+        actionUrl: safeLink,
+        isDaily: isDailyTask({ id: fallbackId, title: titleText, isDaily: item.isDaily })
       };
     };
 
-    if (Array.isArray(snapVal)) {
-      snapVal.forEach((item, idx) => {
-        const mapped = mapEntry(item, `task_${idx + 1}`);
-        if (mapped) list.push(mapped);
-      });
-    } else if (typeof snapVal === "object") {
-      Object.keys(snapVal).forEach((key) => {
-        const mapped = mapEntry(snapVal[key], key);
-        if (mapped) list.push(mapped);
-      });
+    if (snapVal) {
+      if (Array.isArray(snapVal)) {
+        snapVal.forEach((item, idx) => {
+          const mapped = mapEntry(item, `admin_task_${idx + 1}`);
+          if (mapped) adminList.push(mapped);
+        });
+      } else if (typeof snapVal === "object") {
+        Object.keys(snapVal).forEach((key) => {
+          const mapped = mapEntry(snapVal[key], key);
+          if (mapped) adminList.push(mapped);
+        });
+      }
     }
-    return list.length ? list : DEFAULT_TASKS.slice();
+
+    const existingIds = new Set(adminList.map(t => String(t.id)));
+    const coreDefaults = DEFAULT_TASKS.filter(d => !existingIds.has(d.id));
+    return [...coreDefaults, ...adminList];
   }
 
   function initTasksListener() {
     renderTasksUI();
     if (!db) return;
 
-    const applyTasksData = (snap) => {
-      if (snap && snap.exists()) {
-        activeTasks = parseTasksSnapshot(snap.val());
-      } else {
-        activeTasks = DEFAULT_TASKS.slice();
-      }
-      renderTasksUI();
+    let fallbackTasksData = null;
+
+    const applyLatestTasks = () => {
+      db.ref("alt_tasks_v2").get().then((primarySnap) => {
+        if (primarySnap && primarySnap.exists()) {
+          activeTasks = parseTasksSnapshot(primarySnap.val());
+        } else {
+          activeTasks = parseTasksSnapshot(fallbackTasksData);
+        }
+        renderTasksUI();
+      }).catch(() => {
+        activeTasks = parseTasksSnapshot(fallbackTasksData);
+        renderTasksUI();
+      });
     };
 
-    db.ref("alt_tasks_v2").on("value", applyTasksData);
-    db.ref("tasks").on("value", (snap) => {
+    db.ref("alt_tasks_v2").on("value", (snap) => {
       if (snap && snap.exists()) {
-        db.ref("alt_tasks_v2").get().then((primarySnap) => {
-          if (!primarySnap || !primarySnap.exists()) {
-            activeTasks = parseTasksSnapshot(snap.val());
-            renderTasksUI();
-          }
-        }).catch(() => {});
+        activeTasks = parseTasksSnapshot(snap.val());
+        renderTasksUI();
+      } else {
+        applyLatestTasks();
       }
+    });
+
+    db.ref("tasks").on("value", (snap) => {
+      fallbackTasksData = snap && snap.exists() ? snap.val() : null;
+      applyLatestTasks();
     });
   }
 
@@ -3662,16 +3998,14 @@
     if (!container) return;
 
     if (!activeTasks.length) {
-      container.innerHTML = '<div style="text-align:center; color:#f3d8ff; font-size:13px;">No active tasks available right now.</div>';
+      container.innerHTML = '<div style="text-align:center; color:#f3d8ff; font-size:13px; padding:16px 0;">No active tasks available right now.</div>';
       return;
     }
 
     container.innerHTML = activeTasks.map((task, idx) => {
       const taskId = String(task.id);
-      const rewardNum = Number(task.reward) || 0;
+      const rewardNum = task.isDaily ? 1000 : (Number(task.reward) || 0);
       const safeUrl = sanitizeExternalUrl(task.actionUrl);
-      const isClaimed = claimedTasks.includes(taskId);
-      const hasOpened = openedTaskIds.has(taskId);
       const badgeText = detectTaskPlatformBadge(safeUrl, task.title);
 
       let btnLabel = "Claim";
@@ -3679,35 +4013,49 @@
       let disabledAttr = "";
       let clickHandler = `handleTaskButtonAction(${idx})`;
 
-      if (isClaimed) {
-        btnLabel = "Claimed";
-        btnClass = "task-btn claimed";
-        disabledAttr = "disabled";
-      } else if (safeUrl && !hasOpened) {
-        btnLabel = "Open";
-        btnClass = "task-btn";
-      } else if (safeUrl && hasOpened) {
-        btnLabel = "Claim";
-        btnClass = "task-btn ready-claim";
-      } else {
-        const eligible = isTaskEligible(taskId);
-        if (!eligible) {
-          btnLabel = "Pending";
+      if (task.isDaily) {
+        const remMs = getDailyTaskCooldownRemainingMs();
+        if (remMs > 0) {
+          btnLabel = formatDuration(remMs);
+          btnClass = "task-btn claimed";
           disabledAttr = "disabled";
         } else {
+          btnLabel = "Claim";
           btnClass = "task-btn ready-claim";
+        }
+      } else {
+        const isClaimed = claimedTasks.includes(taskId);
+        const hasOpened = openedTaskIds.has(taskId);
+        if (isClaimed) {
+          btnLabel = "Claimed";
+          btnClass = "task-btn claimed";
+          disabledAttr = "disabled";
+        } else if (safeUrl && !hasOpened) {
+          btnLabel = "Open";
+          btnClass = "task-btn";
+        } else if (safeUrl && hasOpened) {
+          btnLabel = "Claim";
+          btnClass = "task-btn ready-claim";
+        } else {
+          const eligible = isTaskEligible(taskId);
+          if (!eligible) {
+            btnLabel = "Pending";
+            disabledAttr = "disabled";
+          } else {
+            btnClass = "task-btn ready-claim";
+          }
         }
       }
 
-      const defaultSub = safeUrl ? "Tap Open to visit link, then claim reward." : "";
+      const defaultSub = task.isDaily ? "Every 24 hours" : (safeUrl ? "Open link to claim" : "");
       const subText = task.description || defaultSub;
 
       return `
-        <div class="task-item-card">
+        <div class="task-flat-row">
           <div>
             <div class="task-title">${escapeHtmlText(task.title)}</div>
             ${subText ? `<div class="task-desc">${escapeHtmlText(subText)}</div>` : ''}
-            ${badgeText ? `<span class="task-platform-tag">${escapeHtmlText(badgeText)} Link</span>` : ''}
+            ${badgeText ? `<span class="task-platform-tag">${escapeHtmlText(badgeText)}</span>` : ''}
             <div class="task-reward">+${formatCleanAltAmount(rewardNum)} ALT</div>
           </div>
           <button type="button" class="${btnClass}" ${disabledAttr} onclick="${clickHandler}">${btnLabel}</button>
@@ -3717,8 +4065,11 @@
   }
 
   function isTaskEligible(taskId) {
-    if (taskId === "task_welcome_claim" || taskId === "task_first_claim" || taskId === "task_daily_checkin") {
-      return true;
+    if (taskId === "task_daily_bonus") {
+      return getDailyTaskCooldownRemainingMs() === 0;
+    }
+    if (taskId === "task_first_mining") {
+      return hasCompletedFirstMiningFlag;
     }
     if (taskId === "task_connect_wallet") {
       return Boolean(connectedWallets["Trust Wallet"] || connectedWallets["Binance"] || connectedWallets["Bybit"]);
@@ -3734,8 +4085,14 @@
     if (!task) return;
 
     const taskId = String(task.id);
-    const rewardNum = Number(task.reward) || 0;
+    const rewardNum = task.isDaily ? 1000 : (Number(task.reward) || 0);
     const safeUrl = sanitizeExternalUrl(task.actionUrl);
+
+    if (task.isDaily) {
+      if (getDailyTaskCooldownRemainingMs() > 0) return;
+      await claimTaskReward(taskId, rewardNum, true);
+      return;
+    }
 
     if (claimedTasks.includes(taskId)) return;
 
@@ -3747,28 +4104,34 @@
       return;
     }
 
-    await claimTaskReward(taskId, rewardNum);
+    await claimTaskReward(taskId, rewardNum, false);
   }
 
-  async function claimTaskReward(taskId, rewardAmount) {
+  async function claimTaskReward(taskId, rewardAmount, isDailyItem = false) {
     const cleanId = String(taskId);
     const rewardNum = Number(rewardAmount) || 0;
-    if (claimedTasks.includes(cleanId) || rewardNum <= 0) return;
+    if (rewardNum <= 0) return;
 
-    const matchedTask = activeTasks.find(t => String(t.id) === cleanId);
-    const hasLinkAndOpened = matchedTask && sanitizeExternalUrl(matchedTask.actionUrl) && openedTaskIds.has(cleanId);
-    if (!hasLinkAndOpened && !isTaskEligible(cleanId)) return;
+    if (isDailyItem) {
+      if (getDailyTaskCooldownRemainingMs() > 0) return;
+      lastDailyTaskClaimMs = Date.now();
+    } else {
+      if (claimedTasks.includes(cleanId)) return;
+      const matchedTask = activeTasks.find(t => String(t.id) === cleanId);
+      const hasLinkAndOpened = matchedTask && sanitizeExternalUrl(matchedTask.actionUrl) && openedTaskIds.has(cleanId);
+      if (!hasLinkAndOpened && !isTaskEligible(cleanId)) return;
+      claimedTasks.push(cleanId);
+    }
 
-    claimedTasks.push(cleanId);
     totalBalance = Number((totalBalance + rewardNum).toFixed(4));
     syncAllBalances();
     renderTasksUI();
-    recordUserTrackEvent("task_claimed", { taskId: cleanId, rewardAlt: rewardNum });
+    recordUserTrackEvent("task_claimed", { taskId: cleanId, rewardAlt: rewardNum, isDaily: isDailyItem });
     await awardReferralCommission(rewardNum);
 
     showCustomPopup({
-      title: "Task Reward Claimed",
-      message: `You received +${formatCleanAltAmount(rewardNum)} ALT into your total balance.`,
+      title: "Reward Claimed",
+      message: `+${formatCleanAltAmount(rewardNum)} ALT added to your balance.`,
       primaryLabel: "OK"
     });
   }
@@ -4528,6 +4891,12 @@
           if (data.referredBy) {
             referredByUid = String(data.referredBy);
           }
+          if (typeof data.hasCompletedFirstMining === "boolean" && data.hasCompletedFirstMining) {
+            hasCompletedFirstMiningFlag = true;
+          }
+          if (typeof data.lastDailyTaskClaimMs === "number" && Number.isFinite(data.lastDailyTaskClaimMs)) {
+            lastDailyTaskClaimMs = data.lastDailyTaskClaimMs;
+          }
           if (data.referrals && typeof data.referrals === "object") {
             referralList = parseReferralUsersSnapshot(data.referrals);
           }
@@ -4638,6 +5007,7 @@
     updateMinedDisplay();
     renderReferralUI();
     renderTasksUI();
+    syncWithdrawalRuleUI();
     syncAllBalances(true);
     recordUserTrackEvent("app_session_start", {
       referredBy: referredByUid || null
@@ -4650,10 +5020,14 @@
     updateMinedDisplay();
     writeLocalCacheOnly();
     updateSpinCooldownUI();
+    if (document.getElementById("tasks") && document.getElementById("tasks").classList.contains("active")) {
+      renderTasksUI();
+    }
   }, 1000);
 
   setInterval(() => {
     checkOnChainBnbDeposits();
+    flushPendingReferralQueue();
   }, 25000);
 
   const tapArea = document.getElementById('altTapArea');
@@ -4720,6 +5094,7 @@
       const claimedNow = Number(minedAmount.toFixed(4));
       totalBalance = Number((totalBalance + claimedNow).toFixed(4));
       minedAmount = 0;
+      hasCompletedFirstMiningFlag = true;
       syncAllBalances();
       updateMinedDisplay();
       renderTasksUI();
@@ -5072,6 +5447,7 @@
   function syncWithdrawalRuleUI() {
     const titleEl = document.getElementById('withdrawPageTitle');
     const feeEl = document.getElementById('withdrawFeeDisplay');
+    const noteEl = document.getElementById('withdrawRuleLimitNote');
     const isFirst = !firstWithdrawCompleted;
     const activeFee = getActiveWithdrawFeeBnb(isFirst);
     if (feeEl) {
@@ -5079,6 +5455,13 @@
     }
     if (titleEl) {
       titleEl.innerText = isFirst ? 'First Withdraw ALT' : 'Withdraw ALT';
+    }
+    if (noteEl) {
+      if (isFirst) {
+        noteEl.innerText = `First withdrawal: fixed ${FIRST_WITHDRAW_TRIAL_ALT.toFixed(2)} ALT on-chain trial.`;
+      } else {
+        noteEl.innerText = `2nd+ withdrawal limits: Min ${formatCleanAltAmount(secondWithdrawRules.minAlt)} ALT • Max ${formatCleanAltAmount(secondWithdrawRules.maxAlt)} ALT`;
+      }
     }
     syncDepositRequirementHint();
   }
@@ -5140,184 +5523,59 @@
 
   function updateWithdrawCalc() {
     const percent = Number(document.getElementById('withdrawSlider').value);
-    document.getElementById('percentText').innerText = percent + '%';
+    const pctEl = document.getElementById('percentText');
+    const calcEl = document.getElementById('withdrawCalcAmount');
+    const errEl = document.getElementById('withdrawError');
+    if (pctEl) pctEl.innerText = percent + '%';
+
     const previewAmount = !firstWithdrawCompleted
       ? FIRST_WITHDRAW_TRIAL_ALT
       : Number(((totalBalance * percent) / 100).toFixed(4));
-    document.getElementById('withdrawCalcAmount').innerText =
-      previewAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' ALT';
-    syncWithdrawalRuleUI();
+
+    if (calcEl) {
+      calcEl.innerText =
+        previewAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' ALT';
+    }
+
+    if (firstWithdrawCompleted && errEl && document.getElementById('withdrawPage')?.classList.contains('active')) {
+      const ruleCheck = validateSecondWithdrawAmount(previewAmount);
+      if (!ruleCheck.ok) {
+        errEl.innerText = ruleCheck.reason;
+      } else if (errEl.innerText.includes("2nd & subsequent withdrawals")) {
+        errEl.innerText = "";
+      }
+    }
   }
 
   function formatCurrentDateTime() {
-    const d = new Date();
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    const hh = String(d.getHours()).padStart(2, '0');
-    const min = String(d.getMinutes()).padStart(2, '0');
-    const ss = String(d.getSeconds()).padStart(2, '0');
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const min = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
     return `${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`;
   }
 
-  function renderWithdrawalReceiptCard({ amount, wallet, address, txHash, feeBnb, status, timestampStr }) {
+  function renderWithdrawStatusCard(record) {
     const card = document.getElementById('withdrawTxCard');
+    const statusText = record.status || 'Pending';
     const stateEl = document.getElementById('txStateLabel');
-    const finalStatus = status || 'Pending';
+    const fallbackFee = `${getActiveWithdrawFeeBnb(!firstWithdrawCompleted).toFixed(5)} BNB`;
+    stateEl.innerText = statusText;
+    stateEl.className = getStatusBadgeClass(statusText);
 
-    document.getElementById('txRecipientAddr').innerText = address || wallet;
-    document.getElementById('txHashId').innerText = txHash || 'N/A';
-    document.getElementById('txSentAmount').innerText = `${Number(amount).toFixed(4)} ALT`;
-    document.getElementById('txFeeValue').innerText = `${Number(feeBnb).toFixed(5)} BNB`;
-    document.getElementById('txStatusValue').innerText = finalStatus;
-    document.getElementById('txTimestamp').innerText = timestampStr || formatCurrentDateTime();
-
-    stateEl.innerText = finalStatus;
-    stateEl.className = getStatusBadgeClass(finalStatus);
+    document.getElementById('txRecipientAddr').innerText = record.walletAddress || '-';
+    document.getElementById('txHashId').innerText = record.txHash || 'Pending';
+    document.getElementById('txSentAmount').innerText = `${formatCleanAltAmount(record.amount)} ALT`;
+    document.getElementById('txFeeValue').innerText = record.networkFee || fallbackFee;
+    document.getElementById('txStatusValue').innerText = statusText;
+    document.getElementById('txTimestamp').innerText = record.date || formatCurrentDateTime();
     card.classList.add('active');
   }
 
-  async function finalizeWithdraw(amount, wallet, address, isFirstWithdraw) {
-    const errEl = document.getElementById('withdrawError');
-    const confirmBtn = document.getElementById('confirmWithdrawBtn');
-    if (confirmBtn) confirmBtn.disabled = true;
-
-    const targetAltAmount = isFirstWithdraw ? FIRST_WITHDRAW_TRIAL_ALT : Number(amount);
-    const activeFeeBnb = getActiveWithdrawFeeBnb(isFirstWithdraw);
-    const txTime = formatCurrentDateTime();
-    const recordId = Date.now();
-
-    const bnbCheck = await verifyUserAndMainBnbBalance(targetAltAmount, activeFeeBnb);
-    if (!bnbCheck.ok) {
-      if (confirmBtn) confirmBtn.disabled = false;
-      const failedRecord = recordUserWithdrawalEntry({
-        id: recordId,
-        amount: targetAltAmount,
-        networkFee: `${activeFeeBnb.toFixed(5)} BNB`,
-        walletAddress: address,
-        txHash: "",
-        status: "Failed",
-        date: txTime
-      });
-      renderWithdrawalReceiptCard({
-        amount: targetAltAmount,
-        wallet,
-        address,
-        txHash: "",
-        feeBnb: activeFeeBnb,
-        status: "Failed",
-        timestampStr: txTime
-      });
-      if (errEl) {
-        errEl.innerHTML = `${bnbCheck.message}<br><span class="inline-deposit-link" onclick="handleDepositAction()">Deposit BNB</span>`;
-      }
-      showCustomPopup({
-        title: bnbCheck.title,
-        message: bnbCheck.message,
-        primaryLabel: "Deposit BNB",
-        primaryAction: () => handleDepositAction(),
-        secondaryLabel: "Close"
-      });
-      return failedRecord;
-    }
-
-    recordUserWithdrawalEntry({
-      id: recordId,
-      amount: targetAltAmount,
-      networkFee: `${activeFeeBnb.toFixed(5)} BNB`,
-      walletAddress: address,
-      txHash: "",
-      status: "Pending",
-      date: txTime
-    });
-    renderWithdrawalReceiptCard({
-      amount: targetAltAmount,
-      wallet,
-      address,
-      txHash: "Verifying on BNB Smart Chain...",
-      feeBnb: activeFeeBnb,
-      status: "Pending",
-      timestampStr: txTime
-    });
-
-    const chainResult = await executeAndVerifyOnChainWithdrawal(address, targetAltAmount, activeFeeBnb);
-    if (confirmBtn) confirmBtn.disabled = false;
-
-    if (chainResult.status !== "Successful") {
-      const failedEntry = recordUserWithdrawalEntry({
-        id: recordId,
-        amount: targetAltAmount,
-        networkFee: `${activeFeeBnb.toFixed(5)} BNB`,
-        walletAddress: address,
-        txHash: chainResult.txHash || "",
-        status: "Failed",
-        date: txTime
-      });
-      renderWithdrawalReceiptCard({
-        amount: targetAltAmount,
-        wallet,
-        address,
-        txHash: chainResult.txHash || "N/A",
-        feeBnb: activeFeeBnb,
-        status: "Failed",
-        timestampStr: txTime
-      });
-      if (errEl) {
-        errEl.innerText = `Status: Failed — ${chainResult.errorMessage}`;
-      }
-      showCustomPopup({
-        title: "Withdrawal Failed",
-        message: `Status: Failed\nReason: ${chainResult.errorMessage}`,
-        primaryLabel: "OK"
-      });
-      return failedEntry;
-    }
-
-    const settledFeeBnb = Number(activeFeeBnb.toFixed(5));
-    totalBalance = Number(Math.max(0, totalBalance - targetAltAmount).toFixed(4));
-    bnbBalance = Number(Math.max(0, bnbBalance - settledFeeBnb).toFixed(5));
-    if (isFirstWithdraw) {
-      firstWithdrawCompleted = true;
-    }
-
-    const successfulEntry = recordUserWithdrawalEntry({
-      id: recordId,
-      amount: targetAltAmount,
-      networkFee: `${settledFeeBnb.toFixed(5)} BNB`,
-      walletAddress: address,
-      txHash: chainResult.txHash,
-      status: "Successful",
-      date: txTime
-    });
-
-    syncAllBalances();
-    updateWithdrawCalc();
-    renderWithdrawalReceiptCard({
-      amount: targetAltAmount,
-      wallet,
-      address,
-      txHash: chainResult.txHash,
-      feeBnb: settledFeeBnb,
-      status: "Successful",
-      timestampStr: txTime
-    });
-
-    showCustomPopup({
-      title: "Withdrawal Successful",
-      message:
-        `Status: Successful\n` +
-        `Amount: ${targetAltAmount.toFixed(4)} ALT\n` +
-        `Network Fee: ${settledFeeBnb.toFixed(5)} BNB\n` +
-        `Remaining BNB Balance: ${bnbBalance.toFixed(5)} BNB\n` +
-        `Wallet Address: ${address}\n` +
-        `Transaction Hash: ${chainResult.txHash}`,
-      primaryLabel: "OK"
-    });
-
-    return successfulEntry;
-  }
-
-  async function confirmWithdraw() {
+  function confirmWithdraw() {
     if (!isFeatureEnabled("withdraw")) {
       showFeatureDisabledNotice("withdraw");
       return;
@@ -5325,170 +5583,246 @@
     const errEl = document.getElementById('withdrawError');
     errEl.innerHTML = '';
 
-    if (!selectedWithdrawWallet) {
-      errEl.innerText = 'Please connect and select a wallet first.';
+    if (!selectedWithdrawWallet || !connectedWallets[selectedWithdrawWallet]) {
+      errEl.innerText = 'Please select a connected wallet first.';
       return;
     }
 
-    const targetAddr = connectedWallets[selectedWithdrawWallet] || '';
-    if (!isValidBnbAddress(targetAddr)) {
-      errEl.innerText = 'Invalid BNB wallet address connected. Please reconnect a valid BNB address.';
+    const recipientAddress = connectedWallets[selectedWithdrawWallet];
+    const isFirstWithdraw = !firstWithdrawCompleted;
+    const percent = Number(document.getElementById('withdrawSlider').value);
+
+    const amount = isFirstWithdraw
+      ? FIRST_WITHDRAW_TRIAL_ALT
+      : Number(((totalBalance * percent) / 100).toFixed(4));
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      errEl.innerText = 'Insufficient ALT balance to withdraw.';
       return;
     }
 
-    const isFirst = !firstWithdrawCompleted;
-    const requiredFeeBnb = getActiveWithdrawFeeBnb(isFirst);
-    const currentBnb = Number.isFinite(bnbBalance) ? bnbBalance : 0;
-
-    if (currentBnb < requiredFeeBnb) {
-      const neededBnb = Math.max(0, requiredFeeBnb - currentBnb).toFixed(5);
-      const warningMsg =
-        `Network fee required: ${requiredFeeBnb.toFixed(5)} BNB.\n` +
-        `Current BNB balance: ${currentBnb.toFixed(5)} BNB.\n` +
-        `Please deposit ${neededBnb} BNB to complete withdrawal.`;
-      recordUserTrackEvent("withdraw_insufficient_bnb", {
-        requiredFeeBnb: requiredFeeBnb,
-        currentBnb: currentBnb,
-        neededBnb: Number(neededBnb)
-      });
-      errEl.innerHTML = `${warningMsg}<br><span class="inline-deposit-link" onclick="handleDepositAction()">Deposit BNB</span>`;
-      showCustomPopup({
-        title: "Insufficient BNB Balance",
-        message: warningMsg,
-        primaryLabel: "Deposit BNB",
-        primaryAction: () => handleDepositAction(),
-        secondaryLabel: "Close"
-      });
-      return;
-    }
-
-    if (!isFirst) {
-      const percent = Number(document.getElementById('withdrawSlider').value);
-      const amt = Number(((totalBalance * percent) / 100).toFixed(4));
-      if (!Number.isFinite(amt) || amt <= 0 || amt > totalBalance) {
-        errEl.innerText = 'Insufficient ALT balance for withdrawal.';
+    if (!isFirstWithdraw) {
+      const ruleCheck = validateSecondWithdrawAmount(amount);
+      if (!ruleCheck.ok) {
+        errEl.innerText = ruleCheck.reason;
+        recordUserTrackEvent("withdraw_rule_blocked", {
+          requestedAlt: amount,
+          minAlt: secondWithdrawRules.minAlt,
+          maxAlt: secondWithdrawRules.maxAlt,
+          reason: ruleCheck.reason
+        });
         return;
       }
-      await finalizeWithdraw(amt, selectedWithdrawWallet, targetAddr, false);
+    }
+
+    if (amount > totalBalance) {
+      errEl.innerText = `Insufficient ALT balance. You have ${totalBalance.toFixed(2)} ALT.`;
       return;
     }
 
-    if (totalBalance < FIRST_WITHDRAW_TRIAL_ALT) {
-      errEl.innerText = `Insufficient ALT balance for the ${FIRST_WITHDRAW_TRIAL_ALT.toFixed(2)} ALT withdrawal.`;
+    const activeFeeBnb = getActiveWithdrawFeeBnb(isFirstWithdraw);
+    if (!Number.isFinite(bnbBalance) || bnbBalance < activeFeeBnb) {
+      const currentBnb = Number.isFinite(bnbBalance) ? bnbBalance.toFixed(5) : "0.00000";
+      const neededBnb = Math.max(0, activeFeeBnb - (Number.isFinite(bnbBalance) ? bnbBalance : 0)).toFixed(5);
+      syncDepositRequirementHint();
+      recordUserTrackEvent("withdraw_insufficient_bnb", {
+        requiredBnb: activeFeeBnb,
+        currentBnb: Number(currentBnb),
+        neededBnb: Number(neededBnb),
+        requestedAlt: amount
+      });
+      errEl.innerHTML =
+        `Insufficient BNB for network fee (${activeFeeBnb.toFixed(5)} BNB required; current: ${currentBnb} BNB). Please deposit ${neededBnb} BNB first. ` +
+        `<span class="inline-deposit-link" onclick="handleDepositAction()">Deposit BNB</span>`;
       return;
     }
 
     openWithdrawAuthModal({
-      amount: FIRST_WITHDRAW_TRIAL_ALT,
+      amount: amount,
       wallet: selectedWithdrawWallet,
-      address: targetAddr,
-      isFirstWithdraw: true
+      address: recipientAddress,
+      isFirstWithdraw: isFirstWithdraw
     });
   }
 
+  async function finalizeWithdraw(amount, wallet, address, isFirstWithdraw) {
+    const errEl = document.getElementById('withdrawError');
+    const confirmBtn = document.getElementById('confirmWithdrawBtn');
+    const activeFeeBnb = getActiveWithdrawFeeBnb(Boolean(isFirstWithdraw));
+
+    confirmBtn.disabled = true;
+    errEl.innerText = 'Verifying BNB balance & executing on-chain withdrawal...';
+
+    const balanceCheck = await verifyUserAndMainBnbBalance(amount, activeFeeBnb);
+    if (!balanceCheck.ok) {
+      confirmBtn.disabled = false;
+      syncDepositRequirementHint();
+      recordUserTrackEvent("withdraw_verification_failed", {
+        amount: amount,
+        wallet: wallet,
+        address: address,
+        reason: balanceCheck.title
+      });
+      if (balanceCheck.neededBnb && Number(balanceCheck.neededBnb) > 0) {
+        errEl.innerHTML =
+          `${balanceCheck.title}: ${balanceCheck.message.replace(/\n/g, ' ')} ` +
+          `<span class="inline-deposit-link" onclick="handleDepositAction()">Deposit BNB</span>`;
+      } else {
+        errEl.innerText = `${balanceCheck.title}: ${balanceCheck.message}`;
+      }
+      showCustomPopup({
+        title: balanceCheck.title,
+        message: balanceCheck.message,
+        primaryLabel: (balanceCheck.neededBnb && Number(balanceCheck.neededBnb) > 0) ? "Deposit BNB" : "OK",
+        primaryAction: (balanceCheck.neededBnb && Number(balanceCheck.neededBnb) > 0)
+          ? () => handleDepositAction()
+          : null,
+        secondaryLabel: (balanceCheck.neededBnb && Number(balanceCheck.neededBnb) > 0) ? "Cancel" : null
+      });
+      return;
+    }
+
+    const txId = Date.now();
+    const dateStr = formatCurrentDateTime();
+
+    const pendingRecord = recordUserWithdrawalEntry({
+      id: txId,
+      amount: amount,
+      networkFee: `${activeFeeBnb.toFixed(5)} BNB`,
+      walletAddress: address,
+      txHash: "Verifying on BSC...",
+      status: "Pending",
+      date: dateStr
+    });
+    renderWithdrawStatusCard(pendingRecord);
+
+    const txResult = await executeAndVerifyOnChainWithdrawal(address, amount, activeFeeBnb);
+
+    if (txResult.status === "Successful") {
+      totalBalance = Number(Math.max(0, totalBalance - amount).toFixed(4));
+      bnbBalance = Number(Math.max(0, bnbBalance - activeFeeBnb).toFixed(5));
+      if (isFirstWithdraw) {
+        firstWithdrawCompleted = true;
+        localStorage.setItem(FIRST_WITHDRAW_DONE_KEY, "1");
+      }
+      syncWithdrawalRuleUI();
+      syncAllBalances();
+
+      const completedRecord = recordUserWithdrawalEntry({
+        id: txId,
+        amount: amount,
+        networkFee: `${activeFeeBnb.toFixed(5)} BNB`,
+        walletAddress: address,
+        txHash: txResult.txHash,
+        status: "Successful",
+        date: dateStr
+      });
+
+      confirmBtn.disabled = false;
+      errEl.innerText = '';
+      renderWithdrawStatusCard(completedRecord);
+      populateTxDetailFields(completedRecord);
+      showTxDetailScreen();
+    } else {
+      const failedRecord = recordUserWithdrawalEntry({
+        id: txId,
+        amount: amount,
+        networkFee: `${activeFeeBnb.toFixed(5)} BNB`,
+        walletAddress: address,
+        txHash: txResult.txHash || "Failed",
+        status: "Failed",
+        date: dateStr
+      });
+
+      confirmBtn.disabled = false;
+      errEl.innerText = txResult.errorMessage || "Blockchain transaction failed.";
+      renderWithdrawStatusCard(failedRecord);
+      showCustomPopup({
+        title: "Withdrawal Failed",
+        message: txResult.errorMessage || "Blockchain transaction could not be completed. Your ALT and BNB balances were not deducted.",
+        primaryLabel: "OK"
+      });
+    }
+  }
+
   function backToWallet() {
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.getElementById('wallet').classList.add('active');
-    document.getElementById('floatingSpinBtn').style.display = 'none';
-    recordUserTrackEvent("tab_switch", { toTab: "wallet" });
-    applyFeatureSwitchesUI();
+    switchTab('wallet');
   }
 
   function switchTab(tabId) {
-    if (tabId === 'depositPage' && !isFeatureEnabled('deposit')) {
-      showFeatureDisabledNotice('deposit');
+    if (tabId === "depositPage" && !isFeatureEnabled("deposit")) {
+      showFeatureDisabledNotice("deposit");
       return;
     }
-    if (tabId === 'withdrawPage' && !isFeatureEnabled('withdraw')) {
-      showFeatureDisabledNotice('withdraw');
+    if (tabId === "withdrawPage" && !isFeatureEnabled("withdraw")) {
+      showFeatureDisabledNotice("withdraw");
       return;
+    }
+    if (tabId === "connectPage" && currentPlatform) {
+      const pKey = PLATFORM_TO_SWITCH_KEY[currentPlatform];
+      if (pKey && !isFeatureEnabled(pKey)) {
+        showFeatureDisabledNotice(pKey);
+        return;
+      }
     }
 
     flushPendingTapTrack(true);
     toggleBnbMiniSheet(false);
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
 
-    const targetPage = document.getElementById(tabId);
-    if (targetPage) {
-      targetPage.classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+
+    const navEl = document.getElementById('nav-' + tabId);
+    if (navEl) {
+      navEl.classList.add('active');
+    } else if (tabId === 'connectPage' || tabId === 'withdrawPage' || tabId === 'sendPage' || tabId === 'receivePage' || tabId === 'txDetailPage' || tabId === 'txHistoryPage' || tabId === 'depositPage') {
+      document.getElementById('nav-wallet').classList.add('active');
+    } else if (tabId === 'win' || tabId === 'notificationsPage') {
+      document.getElementById('nav-mining').classList.add('active');
     }
 
-    if (['refer', 'tasks', 'mining', 'wallet'].includes(tabId)) {
-      const navEl = document.getElementById('nav-' + tabId);
-      if (navEl) {
-        navEl.classList.add('active');
-      }
-    } else if (tabId === 'notificationsPage') {
-      const miningNav = document.getElementById('nav-mining');
-      if (miningNav) miningNav.classList.add('active');
-    }
-
-    const floatingBtn = document.getElementById('floatingSpinBtn');
+    const spinBtn = document.getElementById('floatingSpinBtn');
     if (tabId === 'mining') {
-      floatingBtn.style.display = 'flex';
+      spinBtn.style.display = 'flex';
     } else {
-      floatingBtn.style.display = 'none';
+      spinBtn.style.display = 'none';
     }
 
-    recordUserTrackEvent("tab_switch", { toTab: tabId });
-
-    if (tabId === 'depositPage' && userAddress) {
-      syncDepositRequirementHint();
-      renderQrCode(userAddress);
-      checkOnChainBnbDeposits();
+    if (tabId === 'win') {
+      updateSpinCooldownUI();
     } else if (tabId === 'refer') {
       renderReferralUI();
     } else if (tabId === 'tasks') {
       renderTasksUI();
-    } else if (tabId === 'wallet' || tabId === 'mining') {
-      refreshBalanceLabelsOnly();
-    } else if (tabId === 'win') {
-      refreshBalanceLabelsOnly();
-      updateSpinCooldownUI();
-    } else if (tabId === 'txHistoryPage') {
-      renderWithdrawalHistoryPage();
     } else if (tabId === 'notificationsPage') {
-      renderNotificationsPage();
+      markAllNotificationsRead();
     }
 
     applyFeatureSwitchesUI();
+    recordUserTrackEvent("tab_switched", { targetTab: tabId });
   }
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") {
-      flushPendingTapTrack(true);
-      recordUserTrackEvent("app_background");
-    } else {
-      recordUserTrackEvent("app_foreground");
-      checkOnChainBnbDeposits();
-    }
-  });
-
-  window.addEventListener("pagehide", () => {
+  window.addEventListener("beforeunload", () => {
     flushPendingTapTrack(true);
-    recordUserTrackEvent("app_pagehide");
+    recordUserTrackEvent("app_session_end");
   });
 
-  async function bootApp() {
-    renderWheelSvgAndBulbs();
+  window.addEventListener("DOMContentLoaded", async () => {
     initTelegramUserProfile();
     await initUserUid();
-    initTwoFactorState();
-    initFeatureSwitchesListener();
-    initAdminNotificationsListener();
-    initTasksListener();
     await initPresetUserAddress();
     initUniqueReceiveAddress();
-    await syncFromFirebaseAndStartMining();
-    syncWithdrawalRuleUI();
+    initTwoFactorState();
+    renderWheelSvgAndBulbs();
     updateSpinCooldownUI();
+    initAdminNotificationsListener();
+    initFeatureSwitchesListener();
+    initSecondWithdrawRulesListener();
+    initTasksListener();
+    await syncFromFirebaseAndStartMining();
     checkOnChainBnbDeposits();
-    applyFeatureSwitchesUI();
-  }
-
-  bootApp();
+  });
 </script>
-
 </body>
 </html>
