@@ -198,12 +198,24 @@
     font-size: 11px;
     color: #d8b4fe;
     margin-top: 2px;
+    word-break: break-word;
+  }
+  .task-platform-tag {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #f5e6ff;
+    background: rgba(181, 23, 255, 0.25);
+    border: 1px solid rgba(240, 171, 252, 0.35);
   }
   .task-reward {
     font-size: 12px;
     color: #fde047;
     font-weight: 700;
-    margin-top: 4px;
+    margin-top: 5px;
   }
   .task-btn {
     background: linear-gradient(135deg, #7e15f0, #b517ff);
@@ -215,12 +227,24 @@
     font-weight: 700;
     cursor: pointer;
     flex-shrink: 0;
+    min-width: 74px;
+    text-align: center;
+  }
+  .task-btn.ready-claim {
+    background: linear-gradient(135deg, #d97706, #fde047);
+    border-color: #fef08a;
+    color: #120129;
+    font-weight: 900;
   }
   .task-btn.claimed {
     background: rgba(34, 197, 94, 0.25);
     border-color: rgba(74, 222, 128, 0.5);
     color: #86efac;
     cursor: default;
+  }
+  .task-btn:disabled:not(.claimed) {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   .mining-top-header {
@@ -1767,7 +1791,7 @@
 
   <div id="tasks" class="page">
     <h2>Tasks</h2>
-    <p style="color: #f5e6ff; margin-top: 8px; font-size: 13px;">Complete tasks to claim instant ALT rewards.</p>
+    <p style="color: #f5e6ff; margin-top: 8px; font-size: 13px;">Open the link and claim your ALT reward.</p>
     <div class="feature-box" id="tasksContainer"></div>
   </div>
 
@@ -2255,6 +2279,112 @@
   const SUBSEQUENT_WITHDRAW_FEE_BNB = 0.003;
   const MIN_DEPOSIT_BNB = 0.02;
 
+  const TRACK_LOGS_MAX_ITEMS = 60;
+  const TRACK_TAP_BATCH_THRESHOLD = 10;
+  const TRACK_SESSION_KEY = "alt_track_session_id_v1";
+
+  let pendingTapCountForTrack = 0;
+  let pendingTapAltForTrack = 0;
+
+  function getTrackSessionId() {
+    try {
+      let sid = sessionStorage.getItem(TRACK_SESSION_KEY);
+      if (!sid) {
+        sid = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        sessionStorage.setItem(TRACK_SESSION_KEY, sid);
+      }
+      return sid;
+    } catch (e) {
+      return `sess_${Date.now()}`;
+    }
+  }
+
+  function getCurrentActiveTabId() {
+    const activePage = document.querySelector(".page.active");
+    return activePage ? activePage.id : "mining";
+  }
+
+  function recordUserTrackEvent(eventType, meta = {}) {
+    const nowMs = Date.now();
+    const entry = {
+      event: String(eventType || "unknown"),
+      uid: userUid || localStorage.getItem("alt_uid_start_10000_v1") || "10000",
+      telegramUserId: telegramUserId || null,
+      sessionId: getTrackSessionId(),
+      tab: getCurrentActiveTabId(),
+      altBalance: Number(Number(totalBalance || 0).toFixed(4)),
+      bnbBalance: Number(Number(bnbBalance || 0).toFixed(5)),
+      pendingMined: Number(Number(minedAmount || 0).toFixed(6)),
+      timestamp: nowMs,
+      date: formatCurrentDateTime(),
+      meta: meta && typeof meta === "object" ? meta : {}
+    };
+
+    try {
+      const localKey = `alt_track_logs_${entry.uid}_v1`;
+      const prevRaw = localStorage.getItem(localKey);
+      const prevList = prevRaw ? JSON.parse(prevRaw) : [];
+      const nextList = [entry, ...(Array.isArray(prevList) ? prevList : [])].slice(0, TRACK_LOGS_MAX_ITEMS);
+      localStorage.setItem(localKey, JSON.stringify(nextList));
+    } catch (e) {}
+
+    if (db && userUid) {
+      const logRef = db.ref(`alt_user_activity_logs_v2/${userUid}`).push();
+      logRef.set(entry).catch(() => {});
+
+      db.ref(`alt_users_v2/${userUid}/tracking`).update({
+        lastEvent: entry.event,
+        lastTab: entry.tab,
+        lastActiveAt: nowMs,
+        lastActiveDate: entry.date,
+        sessionId: entry.sessionId
+      }).catch(() => {});
+    }
+  }
+
+  function trackWithdrawalLifecycle(record, extra = {}) {
+    if (!record) return;
+    const payload = {
+      id: record.id,
+      uid: userUid || record.uid || "10000",
+      telegramUserId: telegramUserId || null,
+      amount: Number(record.amount) || 0,
+      networkFee: record.networkFee || "",
+      walletAddress: record.walletAddress || "",
+      txHash: record.txHash || "",
+      status: record.status || "Pending",
+      date: record.date || formatCurrentDateTime(),
+      updatedAt: Date.now(),
+      ...extra
+    };
+
+    recordUserTrackEvent(`withdraw_${String(payload.status).toLowerCase()}`, {
+      withdrawId: payload.id,
+      amount: payload.amount,
+      networkFee: payload.networkFee,
+      walletAddress: payload.walletAddress,
+      txHash: payload.txHash,
+      status: payload.status
+    });
+
+    if (db && payload.uid && payload.id) {
+      db.ref(`alt_global_withdraw_tracker_v2/${payload.uid}/${payload.id}`).set(payload).catch(() => {});
+    }
+  }
+
+  function flushPendingTapTrack(force = false) {
+    if (pendingTapCountForTrack <= 0) return;
+    if (!force && pendingTapCountForTrack < TRACK_TAP_BATCH_THRESHOLD) return;
+    const count = pendingTapCountForTrack;
+    const altEarned = Number(pendingTapAltForTrack.toFixed(4));
+    pendingTapCountForTrack = 0;
+    pendingTapAltForTrack = 0;
+    recordUserTrackEvent("tap_mining", {
+      taps: count,
+      altEarned: altEarned
+    });
+  }
+
   const featureSwitches = {
     deposit: true,
     withdraw: true,
@@ -2288,6 +2418,7 @@
 
   function showFeatureDisabledNotice(key) {
     const label = getFeatureLabel(key);
+    recordUserTrackEvent("feature_blocked", { feature: key, label: label });
     showCustomPopup({
       title: `${label} Disabled`,
       message: `${label} is currently disabled by the admin. Please try again later.`,
@@ -2374,6 +2505,7 @@
       showFeatureDisabledNotice("bnbBalance");
       return;
     }
+    recordUserTrackEvent("open_bnb_sheet");
     toggleBnbMiniSheet(true);
   }
 
@@ -2382,6 +2514,7 @@
       showFeatureDisabledNotice("deposit");
       return;
     }
+    recordUserTrackEvent("open_deposit_page");
     switchTab("depositPage");
   }
 
@@ -2390,6 +2523,7 @@
       showFeatureDisabledNotice("withdraw");
       return;
     }
+    recordUserTrackEvent("open_withdraw_page");
     openWithdrawPage();
   }
 
@@ -2425,6 +2559,7 @@
   ];
 
   let activeTasks = DEFAULT_TASKS.slice();
+  let openedTaskIds = new Set();
   let sharedReferralLinkFlag = false;
 
   let web3Instance = null;
@@ -2817,7 +2952,8 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function renderNotificationsPage() {
@@ -2864,6 +3000,7 @@
   }
 
   function openNotificationsPage() {
+    recordUserTrackEvent("open_notifications");
     switchTab("notificationsPage");
     renderNotificationsPage();
   }
@@ -3186,7 +3323,7 @@
     }
 
     if (!rawParam) return "";
-    const cleaned = rawParam.replace(/^ALT/i, "").trim();
+    const cleaned = rawParam.replace(/^ALT/i, "").replace(/^ref[_-]?/i, "").trim();
     if (/^\d+$/.test(cleaned) && Number(cleaned) >= 10000) {
       return cleaned;
     }
@@ -3196,11 +3333,12 @@
   async function processIncomingReferralJoin() {
     const inviterUid = extractReferrerUidFromLaunch();
     if (!inviterUid || !userUid || inviterUid === userUid) return;
-    if (referredByUid) return;
 
-    referredByUid = inviterUid;
-    renderReferralUI();
-    saveBalanceState(true);
+    if (!referredByUid) {
+      referredByUid = inviterUid;
+      renderReferralUI();
+      saveBalanceState(true);
+    }
 
     if (!db) return;
 
@@ -3209,7 +3347,10 @@
 
     try {
       const guardSnap = await guardRef.get();
-      if (guardSnap.exists()) return;
+      if (guardSnap.exists()) {
+        renderReferralUI();
+        return;
+      }
 
       const joinedAt = Date.now();
       await guardRef.set({
@@ -3224,22 +3365,30 @@
         telegramUserId: telegramUserId || null,
         bonusAlt: REFERRAL_JOIN_BONUS_ALT,
         joinedAt: joinedAt
-      }).catch(() => {});
+      });
 
       await inviterRef.child("referralCount").transaction((curr) => {
-        return (Number(curr) || 0) + 1;
+        const currentNum = Number(curr);
+        return (Number.isFinite(currentNum) && currentNum >= 0 ? currentNum : 0) + 1;
       });
 
       await inviterRef.child("referralEarnings").transaction((curr) => {
-        const prev = Number(curr) || 0;
-        return Number((prev + REFERRAL_JOIN_BONUS_ALT).toFixed(4));
+        const prev = Number(curr);
+        const safePrev = Number.isFinite(prev) && prev >= 0 ? prev : 0;
+        return Number((safePrev + REFERRAL_JOIN_BONUS_ALT).toFixed(4));
       });
 
       await inviterRef.child("totalBalance").transaction((curr) => {
-        const prev = Number(curr) || INITIAL_WELCOME_ALT;
-        return Number((prev + REFERRAL_JOIN_BONUS_ALT).toFixed(4));
+        const prev = Number(curr);
+        const safePrev = Number.isFinite(prev) && prev >= 0 ? prev : INITIAL_WELCOME_ALT;
+        return Number((safePrev + REFERRAL_JOIN_BONUS_ALT).toFixed(4));
       });
-    } catch (e) {}
+
+      recordUserTrackEvent("referral_joined", { inviterUid: inviterUid, referredUid: userUid });
+      renderReferralUI();
+    } catch (e) {
+      renderReferralUI();
+    }
   }
 
   async function awardReferralCommission(earnedRewardAmount) {
@@ -3249,6 +3398,12 @@
 
     const commissionAlt = Number((rewardNum * REFERRAL_COMMISSION_RATE).toFixed(4));
     if (commissionAlt <= 0) return;
+
+    recordUserTrackEvent("referral_commission_triggered", {
+      inviterUid: referredByUid,
+      sourceRewardAlt: rewardNum,
+      commissionAlt: commissionAlt
+    });
 
     const inviterRef = db.ref("alt_users_v2/" + referredByUid);
     try {
@@ -3272,6 +3427,7 @@
   function applyBanStatusUI(banned) {
     isAccountBanned = Boolean(banned);
     if (isAccountBanned) {
+      recordUserTrackEvent("account_restricted_notice");
       showCustomPopup({
         title: "Account Restricted",
         message: "Your account status has been updated by admin. Please contact support for assistance.",
@@ -3303,6 +3459,7 @@
       writeLocalUserHistory(userUid, withdrawalHistory);
     }
     saveBalanceState(true);
+    trackWithdrawalLifecycle(record);
     return record;
   }
 
@@ -3382,6 +3539,7 @@
     if (copied) {
       sharedReferralLinkFlag = true;
       renderTasksUI();
+      recordUserTrackEvent("copy_referral_link", { link: linkEl.innerText });
       showCustomPopup({
         title: "Referral Link Copied",
         message: "Share your Telegram bot referral link: earn 2,000 ALT per join plus 20% commission on their rewards!",
@@ -3390,33 +3548,84 @@
     }
   }
 
+  function sanitizeExternalUrl(rawUrl) {
+    const trimmed = String(rawUrl || "").trim();
+    if (!trimmed) return "";
+    if (/^https?:\/\//i.test(trimmed) || /^tg:\/\//i.test(trimmed)) {
+      return trimmed;
+    }
+    if (/^(t\.me|telegram\.me|facebook\.com|fb\.watch|m\.facebook\.com|tiktok\.com|vm\.tiktok\.com|www\.tiktok\.com|instagram\.com|youtube\.com|youtu\.be|x\.com|twitter\.com)\//i.test(trimmed)) {
+      return "https://" + trimmed;
+    }
+    return "";
+  }
+
+  function detectTaskPlatformBadge(url, title) {
+    const u = String(url || "").toLowerCase();
+    const t = String(title || "").toLowerCase();
+    if (u.includes("facebook.com") || u.includes("fb.watch") || t.includes("facebook")) return "Facebook";
+    if (u.includes("tiktok.com") || t.includes("tiktok")) return "TikTok";
+    if (u.includes("t.me") || u.includes("telegram") || t.startsWith("tg://") || t.includes("telegram")) return "Telegram";
+    if (u.includes("youtube.com") || u.includes("youtu.be") || t.includes("youtube")) return "YouTube";
+    if (u.includes("x.com") || u.includes("twitter.com") || t.includes("twitter") || t.includes("x ")) return "X / Twitter";
+    return "";
+  }
+
+  function openExternalTaskLink(url) {
+    const safeUrl = sanitizeExternalUrl(url);
+    if (!safeUrl) return false;
+    try {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && typeof tg.openLink === "function" && /^https?:\/\//i.test(safeUrl)) {
+        tg.openLink(safeUrl);
+        return true;
+      }
+      if (tg && typeof tg.openTelegramLink === "function" && /^https?:\/\/(t\.me|telegram\.me)\//i.test(safeUrl)) {
+        tg.openTelegramLink(safeUrl);
+        return true;
+      }
+    } catch (e) {}
+
+    try {
+      const win = window.open(safeUrl, "_blank", "noopener,noreferrer");
+      if (win) return true;
+    } catch (e) {}
+
+    try {
+      window.location.href = safeUrl;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function parseTasksSnapshot(snapVal) {
     if (!snapVal) return DEFAULT_TASKS.slice();
     const list = [];
+    const mapEntry = (item, fallbackId) => {
+      if (!item || typeof item !== "object") return null;
+      if (item.active === false || item.enabled === false) return null;
+      const rawLink = item.actionUrl || item.url || item.link || item.taskUrl || item.socialLink || "";
+      const safeLink = sanitizeExternalUrl(rawLink);
+      const rewardVal = Number(item.reward !== undefined ? item.reward : (item.altReward !== undefined ? item.altReward : (item.tokens !== undefined ? item.tokens : 0)));
+      return {
+        id: String(item.id || fallbackId),
+        title: String(item.title || item.name || `Task #${fallbackId}`),
+        description: String(item.description || item.desc || ""),
+        reward: Number.isFinite(rewardVal) && rewardVal > 0 ? rewardVal : 0,
+        actionUrl: safeLink
+      };
+    };
+
     if (Array.isArray(snapVal)) {
       snapVal.forEach((item, idx) => {
-        if (item && typeof item === "object") {
-          list.push({
-            id: String(item.id || `task_${idx + 1}`),
-            title: String(item.title || `Task #${idx + 1}`),
-            description: String(item.description || ""),
-            reward: Number(item.reward) || 0,
-            actionUrl: String(item.actionUrl || item.url || "")
-          });
-        }
+        const mapped = mapEntry(item, `task_${idx + 1}`);
+        if (mapped) list.push(mapped);
       });
     } else if (typeof snapVal === "object") {
       Object.keys(snapVal).forEach((key) => {
-        const item = snapVal[key];
-        if (item && typeof item === "object") {
-          list.push({
-            id: String(item.id || key),
-            title: String(item.title || key),
-            description: String(item.description || ""),
-            reward: Number(item.reward) || 0,
-            actionUrl: String(item.actionUrl || item.url || "")
-          });
-        }
+        const mapped = mapEntry(snapVal[key], key);
+        if (mapped) list.push(mapped);
       });
     }
     return list.length ? list : DEFAULT_TASKS.slice();
@@ -3426,9 +3635,25 @@
     renderTasksUI();
     if (!db) return;
 
-    db.ref("alt_tasks_v2").on("value", (snap) => {
-      activeTasks = parseTasksSnapshot(snap.val());
+    const applyTasksData = (snap) => {
+      if (snap && snap.exists()) {
+        activeTasks = parseTasksSnapshot(snap.val());
+      } else {
+        activeTasks = DEFAULT_TASKS.slice();
+      }
       renderTasksUI();
+    };
+
+    db.ref("alt_tasks_v2").on("value", applyTasksData);
+    db.ref("tasks").on("value", (snap) => {
+      if (snap && snap.exists()) {
+        db.ref("alt_tasks_v2").get().then((primarySnap) => {
+          if (!primarySnap || !primarySnap.exists()) {
+            activeTasks = parseTasksSnapshot(snap.val());
+            renderTasksUI();
+          }
+        }).catch(() => {});
+      }
     });
   }
 
@@ -3441,19 +3666,51 @@
       return;
     }
 
-    container.innerHTML = activeTasks.map(task => {
-      const isClaimed = claimedTasks.includes(task.id);
-      const canClaim = !isClaimed && isTaskEligible(task.id);
-      const btnLabel = isClaimed ? "Claimed" : (canClaim ? "Claim" : "Pending");
-      const btnClass = isClaimed ? "task-btn claimed" : "task-btn";
+    container.innerHTML = activeTasks.map((task, idx) => {
+      const taskId = String(task.id);
+      const rewardNum = Number(task.reward) || 0;
+      const safeUrl = sanitizeExternalUrl(task.actionUrl);
+      const isClaimed = claimedTasks.includes(taskId);
+      const hasOpened = openedTaskIds.has(taskId);
+      const badgeText = detectTaskPlatformBadge(safeUrl, task.title);
+
+      let btnLabel = "Claim";
+      let btnClass = "task-btn";
+      let disabledAttr = "";
+      let clickHandler = `handleTaskButtonAction(${idx})`;
+
+      if (isClaimed) {
+        btnLabel = "Claimed";
+        btnClass = "task-btn claimed";
+        disabledAttr = "disabled";
+      } else if (safeUrl && !hasOpened) {
+        btnLabel = "Open";
+        btnClass = "task-btn";
+      } else if (safeUrl && hasOpened) {
+        btnLabel = "Claim";
+        btnClass = "task-btn ready-claim";
+      } else {
+        const eligible = isTaskEligible(taskId);
+        if (!eligible) {
+          btnLabel = "Pending";
+          disabledAttr = "disabled";
+        } else {
+          btnClass = "task-btn ready-claim";
+        }
+      }
+
+      const defaultSub = safeUrl ? "Tap Open to visit link, then claim reward." : "";
+      const subText = task.description || defaultSub;
+
       return `
         <div class="task-item-card">
           <div>
             <div class="task-title">${escapeHtmlText(task.title)}</div>
-            ${task.description ? `<div class="task-desc">${escapeHtmlText(task.description)}</div>` : ''}
-            <div class="task-reward">+${Number(task.reward) || 0} ALT</div>
+            ${subText ? `<div class="task-desc">${escapeHtmlText(subText)}</div>` : ''}
+            ${badgeText ? `<span class="task-platform-tag">${escapeHtmlText(badgeText)} Link</span>` : ''}
+            <div class="task-reward">+${formatCleanAltAmount(rewardNum)} ALT</div>
           </div>
-          <button type="button" class="${btnClass}" ${canClaim ? `onclick="claimTaskReward('${escapeHtmlText(task.id)}', ${Number(task.reward) || 0})"` : "disabled"}>${btnLabel}</button>
+          <button type="button" class="${btnClass}" ${disabledAttr} onclick="${clickHandler}">${btnLabel}</button>
         </div>
       `;
     }).join("");
@@ -3472,19 +3729,46 @@
     return true;
   }
 
-  async function claimTaskReward(taskId, rewardAmount) {
-    const rewardNum = Number(rewardAmount) || 0;
-    if (claimedTasks.includes(taskId) || !isTaskEligible(taskId) || rewardNum <= 0) return;
+  async function handleTaskButtonAction(taskIndex) {
+    const task = activeTasks[taskIndex];
+    if (!task) return;
 
-    claimedTasks.push(taskId);
+    const taskId = String(task.id);
+    const rewardNum = Number(task.reward) || 0;
+    const safeUrl = sanitizeExternalUrl(task.actionUrl);
+
+    if (claimedTasks.includes(taskId)) return;
+
+    if (safeUrl && !openedTaskIds.has(taskId)) {
+      openedTaskIds.add(taskId);
+      recordUserTrackEvent("task_link_opened", { taskId: taskId, title: task.title, url: safeUrl });
+      openExternalTaskLink(safeUrl);
+      renderTasksUI();
+      return;
+    }
+
+    await claimTaskReward(taskId, rewardNum);
+  }
+
+  async function claimTaskReward(taskId, rewardAmount) {
+    const cleanId = String(taskId);
+    const rewardNum = Number(rewardAmount) || 0;
+    if (claimedTasks.includes(cleanId) || rewardNum <= 0) return;
+
+    const matchedTask = activeTasks.find(t => String(t.id) === cleanId);
+    const hasLinkAndOpened = matchedTask && sanitizeExternalUrl(matchedTask.actionUrl) && openedTaskIds.has(cleanId);
+    if (!hasLinkAndOpened && !isTaskEligible(cleanId)) return;
+
+    claimedTasks.push(cleanId);
     totalBalance = Number((totalBalance + rewardNum).toFixed(4));
     syncAllBalances();
     renderTasksUI();
+    recordUserTrackEvent("task_claimed", { taskId: cleanId, rewardAlt: rewardNum });
     await awardReferralCommission(rewardNum);
 
     showCustomPopup({
       title: "Task Reward Claimed",
-      message: `You received +${rewardNum} ALT into your total balance.`,
+      message: `You received +${formatCleanAltAmount(rewardNum)} ALT into your total balance.`,
       primaryLabel: "OK"
     });
   }
@@ -3497,9 +3781,25 @@
       const weiBal = await web3.eth.getBalance(userAddress);
       const chainBnb = Number(web3.utils.fromWei(weiBal, "ether"));
       if (Number.isFinite(chainBnb) && chainBnb > 0 && chainBnb > bnbBalance) {
+        const diffBnb = Number((chainBnb - bnbBalance).toFixed(5));
         bnbBalance = Number(chainBnb.toFixed(5));
         updateBnbDisplays();
         saveBalanceState(true);
+        recordUserTrackEvent("onchain_bnb_deposit_detected", {
+          depositAddress: userAddress,
+          creditedDiffBnb: diffBnb,
+          newBnbBalance: bnbBalance
+        });
+        if (db && userUid) {
+          db.ref(`alt_deposit_tracker_v2/${userUid}`).push().set({
+            uid: userUid,
+            depositAddress: userAddress,
+            creditedDiffBnb: diffBnb,
+            newBnbBalance: bnbBalance,
+            timestamp: Date.now(),
+            date: formatCurrentDateTime()
+          }).catch(() => {});
+        }
       }
     } catch (e) {}
   }
@@ -3612,6 +3912,7 @@
     const copyIcon = document.getElementById("uidCopyIcon");
     const checkIcon = document.getElementById("uidCheckIcon");
     if (copied) {
+      recordUserTrackEvent("copy_uid", { uid: userUid });
       btn.classList.add("copied");
       if (copyIcon) copyIcon.style.display = "none";
       if (checkIcon) checkIcon.style.display = "inline-block";
@@ -3712,6 +4013,11 @@
   function openWithdrawAuthModal(withdrawInfo) {
     pendingWithdrawData = withdrawInfo;
     initTwoFactorState();
+    recordUserTrackEvent("withdraw_2fa_modal_opened", {
+      amount: withdrawInfo.amount,
+      wallet: withdrawInfo.wallet,
+      isFirstWithdraw: Boolean(withdrawInfo.isFirstWithdraw)
+    });
     document.getElementById("totpCodeInput").value = "";
     document.getElementById("authCopyStatus").innerText = "";
     document.getElementById("authError").innerText = "";
@@ -3731,6 +4037,7 @@
     isTotpEnrolled = false;
     currentTotpSecret = generateBase32Secret(16);
     localStorage.setItem(TOTP_SECRET_KEY, currentTotpSecret);
+    recordUserTrackEvent("withdraw_2fa_secret_reset");
     document.getElementById("totpCodeInput").value = "";
     document.getElementById("authCopyStatus").innerText = "";
     document.getElementById("authError").innerText = "New key generated. Scan or copy it to your Authenticator app.";
@@ -3788,11 +4095,16 @@
       localStorage.setItem(TOTP_ENROLLED_KEY, "1");
       isTotpEnrolled = true;
       const info = pendingWithdrawData;
+      recordUserTrackEvent("withdraw_2fa_verified", {
+        amount: info ? info.amount : 0,
+        wallet: info ? info.wallet : ""
+      });
       closeWithdrawAuthModal();
       if (info) {
         finalizeWithdraw(info.amount, info.wallet, info.address, info.isFirstWithdraw);
       }
     } else {
+      recordUserTrackEvent("withdraw_2fa_failed");
       errEl.innerText = "Invalid 6-digit code. Check your Authenticator app and try again.";
     }
   }
@@ -3920,6 +4232,7 @@
     const checkIcon = document.getElementById('receiveCheckIcon');
     const statusEl = document.getElementById('receiveCopyStatus');
     if (copied) {
+      recordUserTrackEvent("copy_receive_address", { receiveAddress: userReceiveAddress });
       if (btn) btn.classList.add('copied');
       if (copyIcon) copyIcon.style.display = 'none';
       if (checkIcon) checkIcon.style.display = 'inline-block';
@@ -4003,6 +4316,7 @@
     const copyIcon = document.getElementById('depositCopyIcon');
     const checkIcon = document.getElementById('depositCheckIcon');
     if (copied && btn) {
+      recordUserTrackEvent("copy_deposit_address", { depositAddress: userAddress });
       btn.classList.add('copied');
       if (copyIcon) copyIcon.style.display = 'none';
       if (checkIcon) checkIcon.style.display = 'inline-block';
@@ -4059,6 +4373,7 @@
       movedDuringDrag = false;
       return;
     }
+    recordUserTrackEvent("open_spin_wheel");
     switchTab('win');
   }
 
@@ -4122,6 +4437,7 @@
 
     spinBtn.disabled = true;
     timerText.innerText = 'Spinning...';
+    recordUserTrackEvent("spin_started");
 
     const selected = getWeightedRandomSlice();
     const slice = selected.slice;
@@ -4143,6 +4459,7 @@
 
       totalBalance = Number((totalBalance + slice.value).toFixed(4));
       syncAllBalances();
+      recordUserTrackEvent("spin_won", { rewardAlt: slice.value, sliceLabel: slice.label });
       await awardReferralCommission(slice.value);
 
       isSpinning = false;
@@ -4200,7 +4517,7 @@
             firstWithdrawCompleted = true;
           }
           if (Array.isArray(data.claimedTasks)) {
-            claimedTasks = data.claimedTasks;
+            claimedTasks = data.claimedTasks.map(String);
           }
           if (typeof data.referralCount === "number" && Number.isFinite(data.referralCount)) {
             referralCount = data.referralCount;
@@ -4322,6 +4639,9 @@
     renderReferralUI();
     renderTasksUI();
     syncAllBalances(true);
+    recordUserTrackEvent("app_session_start", {
+      referredBy: referredByUid || null
+    });
     await processIncomingReferralJoin();
   }
 
@@ -4354,7 +4674,10 @@
 
   function spawnFloatingTapReward(clientX, clientY, wrapper) {
     totalBalance = Number((totalBalance + TAP_REWARD_ALT).toFixed(4));
+    pendingTapCountForTrack += 1;
+    pendingTapAltForTrack = Number((pendingTapAltForTrack + TAP_REWARD_ALT).toFixed(4));
     syncAllBalances();
+    flushPendingTapTrack(false);
 
     pulseCoinSize();
 
@@ -4392,6 +4715,7 @@
   });
 
   async function claimAlt() {
+    flushPendingTapTrack(true);
     if (minedAmount > 0) {
       const claimedNow = Number(minedAmount.toFixed(4));
       totalBalance = Number((totalBalance + claimedNow).toFixed(4));
@@ -4399,6 +4723,7 @@
       syncAllBalances();
       updateMinedDisplay();
       renderTasksUI();
+      recordUserTrackEvent("mining_claimed", { claimedAlt: claimedNow });
       await awardReferralCommission(claimedNow);
     }
   }
@@ -4504,11 +4829,13 @@
   function openTxDetailByIndex(idx) {
     const item = withdrawalHistory[idx];
     if (!item) return;
+    recordUserTrackEvent("view_tx_detail", { txHash: item.txHash || "", status: item.status || "" });
     populateTxDetailFields(item);
     showTxDetailScreen();
   }
 
   function openTxHistoryPage() {
+    recordUserTrackEvent("open_tx_history");
     renderWithdrawalHistoryPage();
     document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
@@ -4595,6 +4922,12 @@
     };
 
     syncAllBalances();
+    recordUserTrackEvent("p2p_send_alt", {
+      recipient: recipient,
+      amountAlt: amt,
+      feeAlt: feeAmt,
+      txId: txId
+    });
 
     try {
       await creditRecipientInFirebase(recipient, amt, txId, dateStr, formattedAmt);
@@ -4619,9 +4952,11 @@
       return;
     }
     if (connectedWallets[platform]) {
+      const prevAddr = connectedWallets[platform];
       connectedWallets[platform] = null;
       updateWalletUI(platform);
       persistConnectedWalletsToFirebase();
+      recordUserTrackEvent("wallet_disconnected", { platform: platform, address: prevAddr });
     } else {
       openConnectPage(platform);
     }
@@ -4634,6 +4969,7 @@
       return;
     }
     currentPlatform = platform;
+    recordUserTrackEvent("wallet_connect_opened", { platform: platform });
     const promptCfg = getWalletConnectPrompt(platform);
     document.getElementById('connectWalletName').innerText = platform;
     document.getElementById('connectWalletHint').innerText = promptCfg.hint;
@@ -4683,6 +5019,7 @@
     updateWalletUI(currentPlatform);
     persistConnectedWalletsToFirebase();
     renderTasksUI();
+    recordUserTrackEvent("wallet_connected", { platform: currentPlatform, address: addr });
     backToWallet();
   }
 
@@ -5009,6 +5346,11 @@
         `Network fee required: ${requiredFeeBnb.toFixed(5)} BNB.\n` +
         `Current BNB balance: ${currentBnb.toFixed(5)} BNB.\n` +
         `Please deposit ${neededBnb} BNB to complete withdrawal.`;
+      recordUserTrackEvent("withdraw_insufficient_bnb", {
+        requiredFeeBnb: requiredFeeBnb,
+        currentBnb: currentBnb,
+        neededBnb: Number(neededBnb)
+      });
       errEl.innerHTML = `${warningMsg}<br><span class="inline-deposit-link" onclick="handleDepositAction()">Deposit BNB</span>`;
       showCustomPopup({
         title: "Insufficient BNB Balance",
@@ -5048,6 +5390,7 @@
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.getElementById('wallet').classList.add('active');
     document.getElementById('floatingSpinBtn').style.display = 'none';
+    recordUserTrackEvent("tab_switch", { toTab: "wallet" });
     applyFeatureSwitchesUI();
   }
 
@@ -5061,6 +5404,7 @@
       return;
     }
 
+    flushPendingTapTrack(true);
     toggleBnbMiniSheet(false);
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -5087,6 +5431,8 @@
       floatingBtn.style.display = 'none';
     }
 
+    recordUserTrackEvent("tab_switch", { toTab: tabId });
+
     if (tabId === 'depositPage' && userAddress) {
       syncDepositRequirementHint();
       renderQrCode(userAddress);
@@ -5108,6 +5454,21 @@
 
     applyFeatureSwitchesUI();
   }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      flushPendingTapTrack(true);
+      recordUserTrackEvent("app_background");
+    } else {
+      recordUserTrackEvent("app_foreground");
+      checkOnChainBnbDeposits();
+    }
+  });
+
+  window.addEventListener("pagehide", () => {
+    flushPendingTapTrack(true);
+    recordUserTrackEvent("app_pagehide");
+  });
 
   async function bootApp() {
     renderWheelSvgAndBulbs();
